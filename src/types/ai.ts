@@ -56,6 +56,8 @@ export interface AiCognitiveResponse {
   suggestedFollowUps?: string[];
   fallbackUsed?: boolean;
   modelUsed?: string;
+  /** Set when Gemini was unavailable and a local template was served instead. */
+  errorStatus?: string;
 }
 
 // Backwards-compatible aliases

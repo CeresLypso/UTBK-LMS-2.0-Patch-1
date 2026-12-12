@@ -251,6 +251,15 @@ export const AiCognitiveDrawer: React.FC<AiCognitiveDrawerProps> = ({
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
+
+      if (data.errorStatus) {
+        console.warn('[AI Cognitive]', data.errorStatus);
+      }
+      if (data.fallbackUsed) {
+        console.warn(
+          `[AI Cognitive] Fallback template served. Key present: ${Boolean(apiKey)}. ${data.errorStatus || 'Reason: model unavailable.'}`
+        );
+      }
     } catch {
       const errorMessage: AiChatMessage = {
         id: `err-${Date.now()}`,
@@ -503,8 +512,8 @@ export const AiCognitiveDrawer: React.FC<AiCognitiveDrawerProps> = ({
                         <div className={cn(
                           "mt-2 pt-1 border-t flex items-center justify-between text-[10px]",
                           isUser
-                            ? "border-white/20 text-indigo-100"
-                            : "border-slate-100 dark:border-slate-700/60 text-slate-400 dark:text-slate-500"
+                            ? "border-white/25 text-white"
+                            : "border-slate-200 dark:border-slate-700/60 text-slate-500 dark:text-slate-400"
                         )}>
                           <span>{msg.timestamp}</span>
                           {!isUser && (
@@ -530,6 +539,12 @@ export const AiCognitiveDrawer: React.FC<AiCognitiveDrawerProps> = ({
                       </div>
 
                       {/* Suggested Follow-Ups */}
+                      {!isUser && msg.isFallback && (
+                        <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                          <HelpCircle className="w-3 h-3" />
+                          <span>Mode offline: jawaban template lokal (Gemini tidak terhubung)</span>
+                        </div>
+                      )}
                       {!isUser && msg.suggestedFollowUps && msg.suggestedFollowUps.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mt-2 max-w-[90%]">
                           {msg.suggestedFollowUps.map((item, idx) => (

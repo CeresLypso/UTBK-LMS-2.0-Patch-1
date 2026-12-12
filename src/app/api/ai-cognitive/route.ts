@@ -79,17 +79,29 @@ export async function POST(req: NextRequest) {
 
     // Check for Gemini API key from multiple sources (header, body, env)
     const headerApiKey = req.headers.get('x-gemini-api-key');
-    const apiKey =
-      headerApiKey ||
-      bodyApiKey ||
-      process.env.GEMINI_API_KEY ||
-      process.env.NEXT_PUBLIC_GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY;
+    const apiKey = headerApiKey || bodyApiKey || process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+    const keySource = headerApiKey
+      ? 'x-gemini-api-key header'
+      : bodyApiKey
+        ? 'request body'
+        : process.env.GEMINI_API_KEY
+          ? 'GEMINI_API_KEY env'
+          : process.env.NEXT_PUBLIC_GEMINI_API_KEY
+            ? 'NEXT_PUBLIC_GEMINI_API_KEY env'
+            : process.env.GOOGLE_API_KEY
+              ? 'GOOGLE_API_KEY env'
+              : 'none';
 
     if (!apiKey) {
-      // Use our intelligent local academic solver
+      console.warn(
+        '[AI Cognitive] No Gemini API key found (checked x-gemini-api-key header, request body, GEMINI_API_KEY, NEXT_PUBLIC_GEMINI_API_KEY, GOOGLE_API_KEY). Serving LOCAL FALLBACK template for message:',
+        JSON.stringify(message).slice(0, 120)
+      );
       const fallbackData = generateFallbackAiResponse(body);
-      return NextResponse.json(fallbackData, { status: 200 });
+      return NextResponse.json(
+        { ...fallbackData, errorStatus: 'NO_API_KEY: Gemini API key is not configured; showing offline template response.' },
+        { status: 200 }
+      );
     }
 
     // Prepare system prompt and context augmentation
@@ -203,17 +215,25 @@ export async function POST(req: NextRequest) {
           }
         } else {
           const errBody = await geminiRes.text().catch(() => '');
-          console.warn(`Gemini ${model} responded ${geminiRes.status}: ${errBody.slice(0, 200)}`);
+          console.error(
+            `[AI Cognitive] Gemini ${model} FAILED ${geminiRes.status}. Key source: ${keySource}. Body: ${errBody.slice(0, 300)}`
+          );
         }
       } catch (err) {
-        console.warn(`Error attempting ${model}:`, err);
+        console.error(`[AI Cognitive] Network error calling ${model}:`, err);
       }
     }
 
     if (!generatedText) {
-      console.warn('Gemini API call failed or returned empty, using intelligent local engine.');
+      console.error(
+        `[AI Cognitive] ALL Gemini models failed (key source: ${keySource}). Serving LOCAL FALLBACK template for message:`,
+        JSON.stringify(message).slice(0, 120)
+      );
       const fallbackData = generateFallbackAiResponse(body);
-      return NextResponse.json(fallbackData, { status: 200 });
+      return NextResponse.json(
+        { ...fallbackData, errorStatus: 'GEMINI_FAILED: all model attempts failed or returned empty; showing offline template response.' },
+        { status: 200 }
+      );
     }
 
     // Generate smart follow-up suggestions based on mode
@@ -244,6 +264,9 @@ export async function POST(req: NextRequest) {
       ];
     }
 
+    console.info(
+      `[AI Cognitive] SUCCESS via ${successModel} (key source: ${keySource}). Reply length: ${generatedText.length} chars.`
+    );
     const responsePayload: AiCognitiveResponse = {
       reply: generatedText,
       mode,

@@ -6,7 +6,7 @@ import { AiCognitiveRequest, AiCognitiveResponse, AiMode, AiQuestionContext } fr
  * Actually parses inputs, solves equations, breaks down questions, and returns substantive academic answers.
  */
 export function generateFallbackAiResponse(req: AiCognitiveRequest): AiCognitiveResponse {
-  const { mode = 'clue', message = '', questionContext, targetUniversity, targetMajor } = req;
+  const { mode = 'clue', message = '', questionContext } = req;
   const trimmed = message.trim();
   const lowerMsg = trimmed.toLowerCase();
 
@@ -59,20 +59,20 @@ export function generateFallbackAiResponse(req: AiCognitiveRequest): AiCognitive
   }
 
   // 5. PTN Passing Grade, Target Score & IRT Queries
+  // NOTE: only match on explicit PTN keywords — `targetUniversity` is always
+  // sent by the chat UI and must not route every fallback into this template.
   if (
     lowerMsg.includes('ptn') ||
     lowerMsg.includes('passing grade') ||
     lowerMsg.includes('skor irt') ||
-    lowerMsg.includes('target') ||
-    lowerMsg.includes('ui') ||
+    lowerMsg.includes('target skor') ||
     lowerMsg.includes('itb') ||
     lowerMsg.includes('ugm') ||
     lowerMsg.includes('unair') ||
-    lowerMsg.includes('its') ||
     lowerMsg.includes('undip') ||
     lowerMsg.includes('unpad') ||
     lowerMsg.includes('kedokteran') ||
-    targetUniversity
+    /\bui\b/.test(lowerMsg)
   ) {
     return handlePtnStrategyQuery(req);
   }

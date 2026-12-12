@@ -261,9 +261,16 @@ Pilih salah satu soal studi kasus di panel kiri atau ajukan pertanyaan spesifik 
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         mode: data.mode || activeMode,
         suggestedFollowUps: data.suggestedFollowUps,
+        isFallback: data.fallbackUsed,
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
+
+      if (data.errorStatus || data.fallbackUsed) {
+        console.warn(
+          `[AI Cognitive] Fallback template served. Key present: ${Boolean(apiKey)}. ${data.errorStatus || 'Reason: model unavailable.'}`
+        );
+      }
     } catch {
       const fallbackMsg: AiChatMessage = {
         id: `fb-${Date.now()}`,
@@ -509,8 +516,8 @@ Pilih salah satu soal studi kasus di panel kiri atau ajukan pertanyaan spesifik 
                         <div className={cn(
                           "mt-2.5 pt-1.5 border-t flex items-center justify-between text-[10px]",
                           isUser
-                            ? "border-white/20 text-indigo-100"
-                            : "border-slate-100 dark:border-slate-700/60 text-slate-400 dark:text-slate-400"
+                            ? "border-white/25 text-white"
+                            : "border-slate-200 dark:border-slate-700/60 text-slate-500 dark:text-slate-400"
                         )}>
                           <span>{msg.timestamp}</span>
                           {!isUser && (
@@ -536,6 +543,12 @@ Pilih salah satu soal studi kasus di panel kiri atau ajukan pertanyaan spesifik 
                       </div>
 
                       {/* Suggested Follow-Ups */}
+                      {!isUser && msg.isFallback && (
+                        <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                          <HelpCircle className="w-3 h-3" />
+                          <span>Mode offline: jawaban template lokal (Gemini tidak terhubung)</span>
+                        </div>
+                      )}
                       {!isUser && msg.suggestedFollowUps && msg.suggestedFollowUps.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mt-2 max-w-[85%]">
                           {msg.suggestedFollowUps.map((item, idx) => (
