@@ -45,24 +45,66 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
     let codeBlockContent: string[] = [];
     let listItems: React.ReactNode[] = [];
     let isOrderedList = false;
+    let tableRows: Array<{ cells: string[]; isSeparator: boolean; isHeader: boolean }> = [];
 
     const flushList = (key: string) => {
       if (listItems.length > 0) {
         if (isOrderedList) {
           elements.push(
-            <ol key={key} className="my-2 ml-5 list-decimal space-y-1.5 text-slate-800 dark:text-slate-200 text-sm leading-relaxed">
+            <ol key={key} className="my-2 ml-5 list-decimal space-y-1.5 text-inherit leading-relaxed">
               {listItems}
             </ol>
           );
         } else {
           elements.push(
-            <ul key={key} className="my-2 ml-5 list-disc space-y-1.5 text-slate-800 dark:text-slate-200 text-sm leading-relaxed">
+            <ul key={key} className="my-2 ml-5 list-disc space-y-1.5 text-inherit leading-relaxed">
               {listItems}
             </ul>
           );
         }
         listItems = [];
       }
+    };
+
+    const flushTable = (key: string) => {
+      if (tableRows.length === 0) return;
+      const headerRow = tableRows[0];
+      const bodyRows = tableRows.slice(1);
+      elements.push(
+        <div key={key} className="my-3 overflow-x-auto">
+          <table className="w-full text-xs sm:text-sm border-collapse text-inherit">
+            {headerRow && (
+              <thead>
+                <tr>
+                  {headerRow.cells.map((cell, i) => (
+                    <th
+                      key={`th-${i}`}
+                      className="border border-slate-300/60 dark:border-white/20 bg-slate-900/5 dark:bg-white/10 px-2.5 py-1.5 text-left font-bold text-inherit"
+                    >
+                      {renderInline(cell)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {bodyRows.map((row, r) => (
+                <tr key={`tr-${r}`} className={r % 2 === 1 ? 'bg-slate-900/[0.04] dark:bg-white/[0.06]' : ''}>
+                  {row.cells.map((cell, i) => (
+                    <td
+                      key={`td-${i}`}
+                      className="border border-slate-300/60 dark:border-white/20 px-2.5 py-1.5 text-inherit align-top"
+                    >
+                      {renderInline(cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      tableRows = [];
     };
 
     // Helper to format inline elements (inline math, bold, italic, inline code)
@@ -102,13 +144,13 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
           );
         } else if (token.startsWith('**') && token.endsWith('**')) {
           parts.push(
-            <strong key={match.index} className="font-semibold text-slate-900 dark:text-white">
+            <strong key={match.index} className="font-bold text-inherit">
               {renderInline(token.slice(2, -2))}
             </strong>
           );
         } else if (token.startsWith('*') && token.endsWith('*')) {
           parts.push(
-            <em key={match.index} className="italic text-slate-800 dark:text-slate-200">
+            <em key={match.index} className="italic text-inherit">
               {renderInline(token.slice(1, -1))}
             </em>
           );
@@ -116,7 +158,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
           parts.push(
             <code
               key={match.index}
-              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 font-mono text-xs border border-slate-200 dark:border-slate-700"
+              className="px-1.5 py-0.5 rounded bg-slate-900/10 dark:bg-white/10 text-inherit font-mono text-xs border border-slate-900/10 dark:border-white/20"
             >
               {token.slice(1, -1)}
             </code>
@@ -139,6 +181,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       // Check code block fence
       if (trimmed.startsWith('```')) {
         flushList(`list-before-code-${index}`);
+        flushTable(`table-before-code-${index}`);
         if (inCodeBlock) {
           elements.push(
             <pre
@@ -162,8 +205,9 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       }
 
       // Check display math block $$...$$ on its own line
-      if (trimmed.startsWith('$$') && trimmed.endsWith('$$') && trimmed.length > 4) {
+      if (trimmed.startsWith('$') && trimmed.endsWith('$') && trimmed.length > 4) {
         flushList(`list-before-math-${index}`);
+        flushTable(`table-before-math-${index}`);
         const math = trimmed.slice(2, -2);
         const html = renderKatex(math, true);
         elements.push(
@@ -179,8 +223,9 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       // Headings
       if (trimmed.startsWith('#### ')) {
         flushList(`list-before-h4-${index}`);
+        flushTable(`table-before-h4-${index}`);
         elements.push(
-          <h4 key={`h4-${index}`} className="text-sm font-bold text-slate-900 dark:text-white mt-3 mb-1.5">
+          <h4 key={`h4-${index}`} className="text-sm font-bold text-inherit mt-3 mb-1.5">
             {renderInline(trimmed.replace('#### ', ''))}
           </h4>
         );
@@ -188,8 +233,9 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       }
       if (trimmed.startsWith('### ')) {
         flushList(`list-before-h3-${index}`);
+        flushTable(`table-before-h3-${index}`);
         elements.push(
-          <h3 key={`h3-${index}`} className="text-base font-bold text-slate-900 dark:text-white mt-4 mb-2 flex items-center gap-1.5">
+          <h3 key={`h3-${index}`} className="text-base font-bold text-inherit mt-4 mb-2 flex items-center gap-1.5">
             {renderInline(trimmed.replace('### ', ''))}
           </h3>
         );
@@ -197,8 +243,9 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       }
       if (trimmed.startsWith('## ')) {
         flushList(`list-before-h2-${index}`);
+        flushTable(`table-before-h2-${index}`);
         elements.push(
-          <h2 key={`h2-${index}`} className="text-lg font-bold text-slate-900 dark:text-white mt-5 mb-2 pb-1 border-b border-slate-200 dark:border-slate-800">
+          <h2 key={`h2-${index}`} className="text-lg font-bold text-inherit mt-5 mb-2 pb-1 border-b border-slate-200/60 dark:border-white/20">
             {renderInline(trimmed.replace('## ', ''))}
           </h2>
         );
@@ -206,8 +253,9 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       }
       if (trimmed.startsWith('# ')) {
         flushList(`list-before-h1-${index}`);
+        flushTable(`table-before-h1-${index}`);
         elements.push(
-          <h1 key={`h1-${index}`} className="text-xl font-extrabold text-slate-900 dark:text-white mt-5 mb-3">
+          <h1 key={`h1-${index}`} className="text-xl font-extrabold text-inherit mt-5 mb-3">
             {renderInline(trimmed.replace('# ', ''))}
           </h1>
         );
@@ -217,6 +265,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       // Horizontal rule
       if (trimmed === '---' || trimmed === '***') {
         flushList(`list-before-hr-${index}`);
+        flushTable(`table-before-hr-${index}`);
         elements.push(<hr key={`hr-${index}`} className="my-3 border-slate-200 dark:border-slate-800" />);
         return;
       }
@@ -224,10 +273,11 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       // Blockquote
       if (trimmed.startsWith('> ')) {
         flushList(`list-before-quote-${index}`);
+        flushTable(`table-before-quote-${index}`);
         elements.push(
           <blockquote
             key={`quote-${index}`}
-            className="my-2.5 pl-3.5 py-1.5 border-l-4 border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40 rounded-r text-slate-750 dark:text-slate-200 italic text-sm"
+            className="my-2.5 pl-3.5 py-1.5 border-l-4 border-indigo-500 bg-slate-900/5 dark:bg-white/10 rounded-r text-inherit italic text-sm"
           >
             {renderInline(trimmed.replace(/^>\s*/, ''))}
           </blockquote>
@@ -265,7 +315,35 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
         return;
       }
 
+      // Markdown table row: | cell | cell |  (or |:---|---:| separator handled via lookahead)
+      const isTableLine = trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.length > 2;
+      const nextTrimmed = lines[index + 1]?.trim() ?? '';
+      const nextIsSeparator = /^\|?[\s:|-]+\|[\s:|-]*$/.test(nextTrimmed) && nextTrimmed.includes('-');
+      if (isTableLine && (nextIsSeparator || tableRows.length > 0)) {
+        if (tableRows.length === 0 && !nextIsSeparator) {
+          // stray pipe line, treat as paragraph
+        } else {
+          flushList(`list-before-table-${index}`);
+          const cells = trimmed
+            .replace(/^\|/, '')
+            .replace(/\|$/, '')
+            .split('|')
+            .map((c) => c.trim());
+          const isSeparator = cells.every((c) => /^:?-{2,}:?$/.test(c) || c === '');
+          if (isSeparator && tableRows.length > 0) {
+            return;
+          }
+          tableRows.push({ cells, isSeparator, isHeader: tableRows.length === 0 && nextIsSeparator });
+          const nextIsTable = (lines[index + 1]?.trim() ?? '').startsWith('|');
+          if (!nextIsTable) {
+            flushTable(`table-${index}`);
+          }
+          return;
+        }
+      }
+
       // Normal paragraph or empty line
+      flushTable(`table-before-p-${index}`);
       flushList(`list-before-p-${index}`);
       if (trimmed === '') {
         // empty spacing
@@ -273,13 +351,14 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       }
 
       elements.push(
-        <p key={`p-${index}`} className="my-2 text-slate-800 dark:text-slate-100 text-sm leading-relaxed">
+        <p key={`p-${index}`} className="my-2 text-inherit leading-relaxed">
           {renderInline(line)}
         </p>
       );
     });
 
     flushList('list-end');
+    flushTable('table-end');
 
     return elements;
   }, [content]);

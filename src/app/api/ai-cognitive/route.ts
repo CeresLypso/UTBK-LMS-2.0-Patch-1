@@ -14,7 +14,8 @@ Tujuan utamamu adalah mendidik dan mempertajam nalar kritis calon mahasiswa peju
 ${ptnInfo}
 Gunakan Bahasa Indonesia yang edukatif, hangat, cerdas, terstruktur, dan memotivasi.
 Bila menyajikan rumus matematika, WAJIB gunakan format LaTeX: inline dengan $rumus$ dan display dengan $$rumus$$.
-Gunakan markdown tajam (bullet points, bold, headings). JANGAN gunakan format markdown yang rusak.`;
+Gunakan markdown tajam (bullet points, bold, headings). JANGAN gunakan format markdown yang rusak.
+Untuk perbandingan data atau daftar bersusun, gunakan tabel markdown standar (baris header, lalu baris pemisah |---|---|, lalu isi sel). JANGAN pernah menulis karakter pipa di luar struktur tabel.`;
 
   switch (mode) {
     case 'clue':
@@ -160,8 +161,8 @@ export async function POST(req: NextRequest) {
       parts: [{ text: fullUserMessage }],
     });
 
-    // Try primary model (gemini-1.5-flash), with fallback to gemini-2.0-flash or gemini-1.5-pro
-    const modelsToTry = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-pro'];
+    // Try current Gemini models (older 1.5 models are retired and return 404)
+    const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
     let generatedText = '';
     let successModel = '';
 
@@ -181,18 +182,28 @@ export async function POST(req: NextRequest) {
             generationConfig: {
               temperature: mode === 'clue' ? 0.6 : 0.4,
               topP: 0.95,
-              maxOutputTokens: 1400,
+              maxOutputTokens: 2048,
+              // 2.5 models spend thinking tokens from the same budget, which can
+              // drain maxOutputTokens and yield an empty candidate text
+              ...(model.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
             },
           }),
         });
 
         if (geminiRes.ok) {
           const geminiJson = await geminiRes.json();
-          generatedText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parts = geminiJson.candidates?.[0]?.content?.parts || [];
+          generatedText = parts
+            .map((p: { text?: string }) => p.text || '')
+            .join('')
+            .trim();
           if (generatedText) {
             successModel = model;
             break;
           }
+        } else {
+          const errBody = await geminiRes.text().catch(() => '');
+          console.warn(`Gemini ${model} responded ${geminiRes.status}: ${errBody.slice(0, 200)}`);
         }
       } catch (err) {
         console.warn(`Error attempting ${model}:`, err);
