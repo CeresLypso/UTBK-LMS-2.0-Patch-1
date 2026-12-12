@@ -60,17 +60,8 @@ export const getMockUser = (): UserProfile | null => {
       return null;
     }
   }
-  // Default Demo User jika belum login
-  return {
-    id: "usr_demo_2026",
-    email: "siswa.juara@snbt.id",
-    full_name: "Rahman",
-    target_univ: "Universitas Indonesia",
-    target_major: "Pendidikan Dokter",
-    target_score: 725,
-    streak_days: 5,
-    created_at: new Date().toISOString(),
-  };
+  // No hardcoded demo user: a new visitor has no profile until they sign in.
+  return null;
 };
 
 export const setMockUser = (user: UserProfile | null) => {
@@ -87,34 +78,14 @@ export const getMockTryoutResults = (): TryoutResultRecord[] => {
   const stored = localStorage.getItem(MOCK_RESULTS_KEY);
   if (stored) {
     try {
-      return JSON.parse(stored);
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
   }
-  return [
-    {
-      id: "to_res_01",
-      tryout_id: "to-snbt-01",
-      tryout_title: "Simulasi Nasional UTBK SNBT #1",
-      total_score: 685,
-      irt_score: 692,
-      correct_count: 98,
-      wrong_count: 42,
-      unanswered_count: 15,
-      duration_seconds: 5400,
-      subtest_scores: {
-        pu: 710,
-        pbm: 680,
-        ppu: 660,
-        pk: 720,
-        lbi: 675,
-        lbe: 705,
-        pm: 690,
-      },
-      completed_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-    },
-  ];
+  // No seeded dummy history: new users start with an empty record list.
+  return [];
 };
 
 export const saveMockTryoutResult = (result: TryoutResultRecord) => {
@@ -196,6 +167,8 @@ export async function recordTryoutResult(result: TryoutResultRecord): Promise<bo
 }
 
 export async function fetchUserTryoutResults(userId?: string): Promise<TryoutResultRecord[]> {
+  let records: TryoutResultRecord[] = [];
+
   if (isSupabaseConfigured && userId) {
     try {
       const { data, error } = await supabase
@@ -203,12 +176,24 @@ export async function fetchUserTryoutResults(userId?: string): Promise<TryoutRes
         .select("*")
         .eq("user_id", userId)
         .order("completed_at", { ascending: false });
-      if (!error && data && data.length > 0) return data as TryoutResultRecord[];
+      if (!error && data) records = data as TryoutResultRecord[];
     } catch (e) {
       console.warn("Supabase fetch tryouts fallback:", e);
     }
   }
-  return getMockTryoutResults();
+
+  if (records.length === 0) {
+    records = getMockTryoutResults();
+  }
+
+  // Ensure every record carries a usable id so detail links never point to /tryout/undefined/result
+  return records
+    .filter((r) => r && (r.tryout_id || r.id))
+    .map((r) => ({
+      ...r,
+      id: r.id || `to_res_${r.tryout_id}_${r.completed_at || Date.now()}`,
+      tryout_id: r.tryout_id || r.id!,
+    }));
 }
 
 export default supabase;

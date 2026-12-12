@@ -65,14 +65,14 @@ const PTN_OPTIONS = [
   },
 ];
 
-const SUBTEST_READINESS = [
-  { id: "pu", name: "Penalaran Umum (PU)", score: 710, target: 700, status: "Siap" },
-  { id: "pk", name: "Pengetahuan Kuantitatif (PK)", score: 725, target: 720, status: "Unggul" },
-  { id: "pbm", name: "Pemahaman Bacaan & Menulis", score: 670, target: 700, status: "Latihan" },
-  { id: "ppu", name: "Pengetahuan & Pemahaman Umum", score: 680, target: 700, status: "Siap" },
-  { id: "lbi", name: "Literasi Bahasa Indonesia", score: 690, target: 700, status: "Siap" },
-  { id: "lbe", name: "Literasi Bahasa Inggris", score: 640, target: 700, status: "Perlu Fokus" },
-  { id: "pm", name: "Penalaran Matematika (PM)", score: 695, target: 700, status: "Siap" },
+const SUBTEST_META = [
+  { id: "pu", name: "Penalaran Umum (PU)", target: 700 },
+  { id: "pk", name: "Pengetahuan Kuantitatif (PK)", target: 720 },
+  { id: "pbm", name: "Pemahaman Bacaan & Menulis", target: 700 },
+  { id: "ppu", name: "Pengetahuan & Pemahaman Umum", target: 700 },
+  { id: "lbi", name: "Literasi Bahasa Indonesia", target: 700 },
+  { id: "lbe", name: "Literasi Bahasa Inggris", target: 700 },
+  { id: "pm", name: "Penalaran Matematika (PM)", target: 700 },
 ];
 
 export default function DashboardPage() {
@@ -114,13 +114,13 @@ export default function DashboardPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const latestScore = tryoutHistory[0]?.irt_score || 692;
+  const latestScore = tryoutHistory[0]?.irt_score ?? 0;
+  const hasAnyTryout = tryoutHistory.length > 0;
   const targetScore = profile?.target_score || 725;
   const scoreGap = latestScore - targetScore;
-  const passProbability = Math.min(
-    98,
-    Math.max(30, Math.round((latestScore / targetScore) * 90))
-  );
+  const passProbability = hasAnyTryout
+    ? Math.min(98, Math.max(30, Math.round((latestScore / targetScore) * 90)))
+    : 0;
 
   const handleSaveTarget = async () => {
     const matched = PTN_OPTIONS.find((p) => p.name === selectedTargetUniv);
@@ -256,7 +256,7 @@ export default function DashboardPage() {
           <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between text-xs">
             <span className="text-slate-500">Peluang Lolos:</span>
             <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-              ~{passProbability}%
+              {hasAnyTryout ? `~${passProbability}%` : "-"}
             </span>
           </div>
         </div>
@@ -272,7 +272,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-slate-900 dark:text-white font-mono">
-                {latestScore}
+                {hasAnyTryout ? latestScore : "-"}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">/ 1000</span>
             </div>
@@ -284,7 +284,7 @@ export default function DashboardPage() {
                   scoreGap >= 0 ? "text-emerald-500" : "text-amber-500"
                 )}
               >
-                {scoreGap >= 0 ? `+${scoreGap}` : scoreGap} poin
+                {hasAnyTryout ? (scoreGap >= 0 ? `+${scoreGap}` : scoreGap) : "-"} poin
               </span>
             </p>
           </div>
@@ -308,7 +308,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-amber-500 font-mono">
-                {profile?.streak_days || 5}
+                {profile?.streak_days || 0}
               </span>
               <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                 Hari Berturut-turut 🔥
@@ -379,7 +379,7 @@ export default function DashboardPage() {
                       <span className="text-rose-500 font-semibold">{item.wrong_count} Salah</span>
                     </td>
                     <td className="py-3 px-3 text-slate-500 dark:text-slate-400 font-mono">
-                      {Math.floor(item.duration_seconds / 60)} menit
+                      {item.duration_seconds ? `${Math.floor(item.duration_seconds / 60)} menit` : "-"}
                     </td>
                     <td className="py-3 px-3 text-slate-500 dark:text-slate-400">
                       {item.completed_at
@@ -388,7 +388,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="py-3 px-3 text-right">
                       <Link
-                        href={`/tryout/${item.tryout_id}/result`}
+                        href={`/tryout/${item.tryout_id || item.id}/result`}
                         className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold"
                       >
                         Detail →
@@ -404,46 +404,63 @@ export default function DashboardPage() {
 
       {/* ================= 7 SUBTEST READINESS STATUS ================= */}
       <div className="open-card p-6">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">
-          Kesiapan 7 Subtes Resmi SNBT
-        </h3>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            Kesiapan 7 Subtes Resmi SNBT
+          </h3>
+          {!hasAnyTryout && (
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              Ikuti tryout pertama untuk melihat skor subtes-mu di sini.
+            </span>
+          )}
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SUBTEST_READINESS.map((sub) => (
-            <div
-              key={sub.id}
-              className="rounded-xl border border-slate-200/60 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4"
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="font-semibold text-xs text-slate-900 dark:text-white">
-                  {sub.name}
-                </span>
-                <span
-                  className={cn(
-                    "text-[10px] font-bold px-2 py-0.5 rounded-full",
-                    sub.status === "Unggul"
-                      ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                      : sub.status === "Siap"
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                      : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                  )}
-                >
-                  {sub.status}
-                </span>
+          {SUBTEST_META.map((sub) => {
+            const latestSubtestScore = tryoutHistory[0]?.subtest_scores?.[sub.id];
+            const score = hasAnyTryout && typeof latestSubtestScore === "number" ? latestSubtestScore : null;
+            const status =
+              score == null ? "Belum Ada" : score >= sub.target ? "Unggul" : score >= sub.target - 30 ? "Siap" : "Perlu Fokus";
+            return (
+              <div
+                key={sub.id}
+                className="rounded-xl border border-slate-200/60 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 p-4"
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                    {sub.name}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-[10px] font-bold px-2 py-0.5 rounded-full",
+                      status === "Unggul"
+                        ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                        : status === "Siap"
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : status === "Belum Ada"
+                        ? "bg-slate-200/60 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    )}
+                  >
+                    {status}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline justify-between text-xs">
+                  <span className="text-slate-500">Skor Saat Ini:</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                    {score == null ? "-" : score} / {sub.target}
+                  </span>
+                </div>
+                <div className="mt-2 w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                  <div
+                    className="bg-indigo-500 h-full rounded-full"
+                    style={{
+                      width: `${score == null ? 0 : Math.min(100, (score / sub.target) * 100)}%`,
+                    }}
+                  />
+                </div>
               </div>
-              <div className="mt-3 flex items-baseline justify-between text-xs">
-                <span className="text-slate-500">Skor Saat Ini:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
-                  {sub.score} / {sub.target}
-                </span>
-              </div>
-              <div className="mt-2 w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                <div
-                  className="bg-indigo-500 h-full rounded-full"
-                  style={{ width: `${Math.min(100, (sub.score / sub.target) * 100)}%` }}
-                />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

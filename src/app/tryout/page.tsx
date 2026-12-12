@@ -25,21 +25,17 @@ import {
   Target,
   Zap,
 } from "lucide-react";
-import { TRYOUT_PACKAGES, getSavedResults, PTN_BENCHMARKS } from "@/data/tryoutData";
-import { TryOutPackage, ExamSubmissionResult } from "@/types/tryout";
+import { TRYOUT_PACKAGES, PTN_BENCHMARKS } from "@/data/tryoutData";
+import { TryOutPackage } from "@/types/tryout";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function TryOutHubPage() {
   const router = useRouter();
+  const { profile, tryoutHistory } = useAuth();
   const [selectedFilter, setSelectedFilter] = useState<"all" | "full" | "tps" | "literasi">("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [pastResults, setPastResults] = useState<ExamSubmissionResult[]>([]);
   const [briefingPackage, setBriefingPackage] = useState<TryOutPackage | null>(null);
   const [selectedPtnIndex, setSelectedPtnIndex] = useState(0);
-
-  useEffect(() => {
-    const results = getSavedResults();
-    setPastResults(results);
-  }, []);
 
   const filteredPackages = TRYOUT_PACKAGES.filter((pkg) => {
     const matchesFilter =
@@ -55,12 +51,14 @@ export default function TryOutHubPage() {
     return matchesFilter && matchesSearch;
   });
 
-  const bestScore = pastResults.length > 0
-    ? Math.max(...pastResults.map((r) => r.overallIrtScore))
+  const bestScore = tryoutHistory.length > 0
+    ? Math.max(...tryoutHistory.map((r) => r.irt_score || 0))
     : 0;
-  const averageScore = pastResults.length > 0
-    ? Math.round(pastResults.reduce((acc, curr) => acc + curr.overallIrtScore, 0) / pastResults.length)
+  const averageScore = tryoutHistory.length > 0
+    ? Math.round(tryoutHistory.reduce((acc, curr) => acc + (curr.irt_score || 0), 0) / tryoutHistory.length)
     : 0;
+  const targetUniv = profile?.target_univ || "-";
+  const targetMajor = profile?.target_major || "-";
 
   const handleStartExam = (pkg: TryOutPackage) => {
     if (typeof window !== "undefined") {
@@ -117,7 +115,7 @@ export default function TryOutHubPage() {
               </div>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-              {pastResults.length} <span className="text-xs font-normal text-slate-500">Paket</span>
+              {tryoutHistory.length} <span className="text-xs font-normal text-slate-500">Paket</span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Konsistensi latihan mingguan</p>
           </div>
@@ -155,11 +153,11 @@ export default function TryOutHubPage() {
                 <School className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-base font-bold text-slate-900 dark:text-white truncate" title={PTN_BENCHMARKS[selectedPtnIndex].major}>
-              {PTN_BENCHMARKS[selectedPtnIndex].major}
+            <div className="text-base font-bold text-slate-900 dark:text-white truncate" title={targetMajor}>
+              {targetMajor}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">
-              {PTN_BENCHMARKS[selectedPtnIndex].university}
+              {targetUniv}
             </p>
           </div>
         </div>
@@ -383,14 +381,14 @@ export default function TryOutHubPage() {
               </p>
             </div>
 
-            {pastResults.length > 0 && (
+            {tryoutHistory.length > 0 && (
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl self-start sm:self-auto backdrop-blur-md">
                 Tersimpan {pastResults.length} Riwayat Sesi
               </span>
             )}
           </div>
 
-          {pastResults.length === 0 ? (
+          {tryoutHistory.length === 0 ? (
             <div className="open-card p-12 text-center border-dashed">
               <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-4">
                 <BookOpen className="w-7 h-7" />
@@ -405,18 +403,20 @@ export default function TryOutHubPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {pastResults.map((result) => {
-                const dateFormatted = new Date(result.submittedAt).toLocaleDateString("id-ID", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                });
-                const isPassing = result.overallIrtScore >= result.targetEvaluation.targetScore;
+              {tryoutHistory.map((item, idx) => {
+                const dateFormatted = item.completed_at
+                  ? new Date(item.completed_at).toLocaleDateString("id-ID", {
+                      weekday: "long",
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })
+                  : "-";
+                const detailHref = `/tryout/${item.tryout_id || item.id}/result?resId=${item.id || idx}`;
 
                 return (
                   <div
-                    key={result.id}
+                    key={item.id || idx}
                     className="open-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
                   >
                     <div className="space-y-3 flex-1">
@@ -424,84 +424,62 @@ export default function TryOutHubPage() {
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                           {dateFormatted}
                         </span>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                            isPassing
-                              ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                              : "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
-                          }`}
-                        >
-                          {isPassing ? "Peluang Lolos Tinggi" : "Perlu Peningkatan"}
-                        </span>
                         <span className="text-xs text-slate-400">
-                          Durasi: {Math.round(result.totalDurationSeconds / 60)} menit
+                          Durasi: {item.duration_seconds ? `${Math.floor(item.duration_seconds / 60)} menit` : "-"}
                         </span>
                       </div>
 
                       <div>
                         <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-                          {result.packageTitle}
+                          {item.tryout_title}
                         </h4>
                         <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                           Target:{" "}
                           <span className="font-semibold text-slate-900 dark:text-white">
-                            {result.targetEvaluation.major}
+                            {targetMajor}
                           </span>{" "}
-                          — {result.targetEvaluation.university} (Ambang Skor: {result.targetEvaluation.targetScore})
+                          — {targetUniv}
                         </p>
                       </div>
 
                       {/* Mini Preview of Subtest Scores */}
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {result.subtestScores.map((st) => (
-                          <div
-                            key={st.subtestId}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 text-[11px]"
-                          >
-                            <span className="text-slate-500 dark:text-slate-400 uppercase font-medium">
-                              {st.subtestId}:
-                            </span>
-                            <span className="font-bold text-slate-900 dark:text-white">
-                              {st.irtScore}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
+                      {item.subtest_scores && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {Object.entries(item.subtest_scores).map(([subId, score]) => (
+                            <div
+                              key={subId}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 text-[11px]"
+                            >
+                              <span className="text-slate-500 dark:text-slate-400 uppercase font-medium">
+                                {subId}:
+                              </span>
+                              <span className="font-bold text-slate-900 dark:text-white">
+                                {typeof score === "number" ? score : "-"}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Score summary and action */}
                     <div className="flex sm:items-center justify-between lg:flex-col lg:items-end gap-4 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
                       <div className="text-left lg:text-right">
-                        <div className="text-xs text-slate-400 font-medium">Skor IRT Rata-Rata</div>
+                        <div className="text-xs text-slate-400 font-medium">Skor IRT</div>
                         <div className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
-                          {result.overallIrtScore}
+                          {item.irt_score}
                           <span className="text-xs font-semibold text-slate-400 ml-1">/ 1000</span>
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          Benar {result.totalCorrect} dari {result.totalQuestions} soal (
-                          {Math.round((result.totalCorrect / result.totalQuestions) * 100)}%)
+                          Benar {item.correct_count} / Salah {item.wrong_count}
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Link
-                          href={`/tryout/${result.packageId}/result?resId=${result.id}`}
-                          className="btn btn-primary btn-sm"
-                        >
+                        <Link href={detailHref} className="btn btn-primary btn-sm">
                           <FileText className="w-3.5 h-3.5 mr-1.5" />
                           <span>Rapor & Pembahasan</span>
                         </Link>
-                        <button
-                          onClick={() => {
-                            const pkg = TRYOUT_PACKAGES.find((p) => p.id === result.packageId) || TRYOUT_PACKAGES[0];
-                            setBriefingPackage(pkg);
-                          }}
-                          className="btn btn-secondary btn-sm"
-                          title="Kerjakan Ulang"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5 mr-1" />
-                          <span>Ulangi</span>
-                        </button>
                       </div>
                     </div>
                   </div>

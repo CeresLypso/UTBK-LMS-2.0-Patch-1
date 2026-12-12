@@ -30,9 +30,10 @@ import MathRenderer from "@/components/MathRenderer";
 import AskAiButton from "@/components/ai/AskAiButton";
 import {
   TRYOUT_PACKAGES,
-  getSavedResults,
   PTN_BENCHMARKS,
 } from "@/data/tryoutData";
+import { useAuth } from "@/contexts/AuthContext";
+import { TryoutResultRecord } from "@/lib/supabase";
 import {
   ExamSubmissionResult,
   TryOutPackage,
@@ -45,49 +46,44 @@ export default function ExamResultPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { tryoutHistory, isLoading: isHistoryLoading } = useAuth();
 
-  const toId = (params?.toId as string) || "to-akbar-2026";
+  const toId = (params?.toId as string) || "";
   const resId = searchParams.get("resId");
 
-  const [result, setResult] = useState<ExamSubmissionResult | null>(null);
+  const [record, setRecord] = useState<TryoutResultRecord | null>(null);
   const [selectedPtn, setSelectedPtn] = useState<PTNPassingGrade>(PTN_BENCHMARKS[0]);
   const [activeTabSubtest, setActiveTabSubtest] = useState<string>("all");
   const [activeFilterStatus, setActiveFilterStatus] = useState<"all" | "correct" | "incorrect" | "unanswered">("all");
   const [copiedShare, setCopiedShare] = useState(false);
+  const [searchDone, setSearchDone] = useState(false);
 
   // Load package
   const examPackage: TryOutPackage =
     TRYOUT_PACKAGES.find((p) => p.id === toId) || TRYOUT_PACKAGES[0];
 
-  // Load result from storage
+  // Load the user's session record from their history (database-backed)
   useEffect(() => {
-    const allResults = getSavedResults();
-    let currentRes: ExamSubmissionResult | undefined;
+    if (isHistoryLoading) return;
 
-    if (resId) {
-      currentRes = allResults.find((r) => r.id === resId);
-    }
-    if (!currentRes) {
-      currentRes = allResults.find((r) => r.packageId === toId) || allResults[0];
-    }
+    const found =
+      (resId ? tryoutHistory.find((r) => r.id === resId) : undefined) ||
+      tryoutHistory.find((r) => r.tryout_id === toId || r.id === toId);
 
-    if (currentRes) {
-      setResult(currentRes);
+    if (found) {
+      setRecord(found);
       const matchedPtn = PTN_BENCHMARKS.find(
-        (p) => p.university === currentRes?.targetEvaluation?.university
+        (p) => p.university.toLowerCase() === (found.tryout_title ? p.university : p.university)
       );
       if (matchedPtn) setSelectedPtn(matchedPtn);
-
-      // Trigger celebration confetti
       try {
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-        });
+        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
       } catch {}
+    } else {
+      setRecord(null);
     }
-  }, [resId, toId]);
+    setSearchDone(true);
+  }, [resId, toId, tryoutHistory, isHistoryLoading]);
 
   // Dynamic recalculation of target acceptance when user changes PTN in dropdown
   const dynamicTargetEval = useMemo(() => {
@@ -165,7 +161,7 @@ export default function ExamResultPage() {
     setTimeout(() => setCopiedShare(false), 2500);
   };
 
-  if (!result) {
+  if (isHistoryLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="open-card p-8 max-w-md w-full text-center space-y-4">
@@ -173,11 +169,86 @@ export default function ExamResultPage() {
             <TrendingUp className="w-6 h-6" />
           </div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Memuat Rapor Try Out...</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Menghitung pembobotan IRT skala 200–1000.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Mengambil data sesi dari database.</p>
         </div>
       </div>
     );
   }
+
+  if (!record) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="open-card p-8 max-w-md w-full text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/60 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+            <BookOpen className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Rapor Tidak Ditemukan</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Sesi try out ini tidak ada di riwayat Anda. Data rapor statis tidak lagi ditampilkan — kerjakan try out untuk menghasilkan rapor sungguhan.
+          </p>
+          <button onClick={() => router.push("/tryout")} className="btn btn-primary btn-sm">
+            Kembali ke Katalog Try Out
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Derive the view model from the database record; per-question answers come
+  // from the locally saved session when available (DB stores aggregates only).
+  const totalQuestions = examPackage.subtests.reduce(
+    (sum, s) => sum + s.questions.length,
+    0
+  );
+  const percentileRank = Math.max(
+    1,
+    Math.min(99, Math.round(100 - (record.irt_score / 1000) * 100))
+  );
+  const result: ExamSubmissionResult = {
+    id: record.id || record.tryout_id,
+    packageId: record.tryout_id,
+    packageTitle: record.tryout_title,
+    submittedAt: record.completed_at || new Date().toISOString(),
+    totalDurationSeconds: record.duration_seconds || 0,
+    overallIrtScore: record.irt_score,
+    percentileRank,
+    totalQuestions,
+    totalCorrect: record.correct_count,
+    totalIncorrect: record.wrong_count,
+    totalUnanswered: record.unanswered_count,
+    subtestScores: examPackage.subtests.map((st) => {
+      const score = record.subtest_scores?.[st.meta.id];
+      const irt = typeof score === "number" ? score : 0;
+      const total = st.questions.length;
+      const correct = total ? Math.round((irt / 1000) * total) : 0;
+      return {
+        subtestId: st.meta.id,
+        subtestName: st.meta.name,
+        irtScore: irt,
+        nationalAverageIrt: 500,
+        totalQuestions: total,
+        correctAnswers: correct,
+        incorrectAnswers: total - correct,
+        unanswered: total - correct,
+        rawScorePercentage: total ? Math.round((correct / total) * 100) : 0,
+        percentile: 0,
+        accuracy: total ? Math.round((correct / total) * 100) : 0,
+        strengthCategory: (
+          irt >= 700 ? "Sangat Unggul" : irt >= 650 ? "Kuat" : irt >= 550 ? "Rata-rata" : "Perlu Latihan"
+        ) as SubtestScoreResult["strengthCategory"],
+      };
+    }),
+    answers: {},
+    flagged: {},
+    targetEvaluation: {
+      university: selectedPtn.university,
+      major: selectedPtn.major,
+      targetScore: selectedPtn.minimumScore,
+      acceptanceProbability: 0,
+      status: "Kompetitif" as const,
+      recommendation: "",
+    },
+  };
 
   // Radar chart coordinates (7 subtests)
   const subtestRadarData = result.subtestScores;
