@@ -383,7 +383,7 @@ export default function TryOutHubPage() {
 
             {tryoutHistory.length > 0 && (
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl self-start sm:self-auto backdrop-blur-md">
-                Tersimpan {pastResults.length} Riwayat Sesi
+                Tersimpan {tryoutHistory.length} Riwayat Sesi
               </span>
             )}
           </div>
