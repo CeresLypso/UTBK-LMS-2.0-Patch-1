@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Try current Gemini models (older 1.5 models are retired and return 404)
-    const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const modelsToTry = ['gemini-3.8-flash'];
     let generatedText = '';
     let successModel = '';
     let lastErrorDetail = '';
