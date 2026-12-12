@@ -225,7 +225,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setMockUser(null);
     setUser(null);
     setProfile(null);
-    setTryoutHistory([]);
+    setTryoutHistory([])
   };
 
   const updateProfile = async (data: Partial<UserProfile>) => {
