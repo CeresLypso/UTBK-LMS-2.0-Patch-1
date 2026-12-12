@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadData = async (userId?: string) => {
     try {
-      const prof = await fetchUserProfile(userId || "usr_demo_2026");
+      const prof = await fetchUserProfile(userId || "");
       setProfile(prof);
       const history = await fetchUserTryoutResults(userId);
       setTryoutHistory(history);
@@ -76,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           loadData(session.user.id);
         } else {
           // If no active session, load mock/demo user
-          const mock = getMockUser();
+          const mock = setUser(null);
           setProfile(mock);
           setUser(mock ? { id: mock.id, email: mock.email } : null);
           loadData(mock?.id);
@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
     } else {
       // Offline / school test mode without credentials
-      const mock = getMockUser();
+      const mock = setUser(null);
       setProfile(mock);
       setUser(mock ? { id: mock.id, email: mock.email } : null);
       loadData(mock?.id);
