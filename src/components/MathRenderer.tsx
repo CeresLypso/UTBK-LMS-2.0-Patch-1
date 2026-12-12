@@ -120,10 +120,10 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
   }, [content]);
 
   if (inline) {
-    return <span className={`math-content ${className}`}>{renderedElements}</span>;
+    return <span className={`math-content text-slate-900 dark:text-white ${className}`}>{renderedElements}</span>;
   }
 
-  return <div className={`math-content text-slate-800 ${className}`}>{renderedElements}</div>;
+  return <div className={`math-content text-slate-900 dark:text-white ${className}`}>{renderedElements}</div>;
 };
 
 export default MathRenderer;

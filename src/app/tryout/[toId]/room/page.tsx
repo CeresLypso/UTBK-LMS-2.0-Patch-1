@@ -23,6 +23,7 @@ import {
   AlertCircle,
   ArrowRight,
   BookOpen,
+  Lock,
 } from "lucide-react";
 import MathRenderer from "@/components/MathRenderer";
 import {
@@ -282,19 +283,25 @@ export default function ExamRoomPage() {
       : "text-xl leading-loose";
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-100 flex flex-col font-sans select-none overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 flex flex-col font-sans select-none overflow-hidden transition-colors">
       {/* 1. Authentic UTBK Top CBT Header */}
-      <header className="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-sm z-30">
+      <header className="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-xs z-30">
         {/* Left: Branding & Subtest Title */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-lg shadow-md shadow-blue-500/20">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white font-black flex items-center justify-center text-sm shadow-md shadow-indigo-500/25">
             CBT
           </div>
           <div className="hidden sm:block">
-            <h1 className="text-sm font-bold text-slate-900 leading-tight">
-              SIMULASI CBT UTBK SNBT
-            </h1>
-            <p className="text-[11px] font-semibold text-blue-600 truncate max-w-xs md:max-w-md">
+            <div className="flex items-center gap-2">
+              <h1 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                SIMULASI CBT UTBK SNBT
+              </h1>
+              <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                <Lock className="w-3 h-3 text-amber-500" />
+                AI Cognitive Terkunci
+              </span>
+            </div>
+            <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate max-w-xs md:max-w-md">
               Subtes {currentSubtestIndex + 1}/{examPackage.subtests.length}: {currentSubtest?.meta.name}
             </p>
           </div>
@@ -305,24 +312,24 @@ export default function ExamRoomPage() {
           <div
             className={`flex items-center gap-2.5 px-4 py-1.5 rounded-full border transition-all ${
               currentSecondsLeft <= 60
-                ? "bg-red-50 text-red-600 border-red-300 animate-pulse font-black shadow-sm shadow-red-200"
+                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 animate-pulse font-black"
                 : currentSecondsLeft <= 180
-                ? "bg-amber-50 text-amber-700 border-amber-300 font-bold"
-                : "bg-slate-50 text-slate-800 border-slate-200 font-bold"
+                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 font-bold"
+                : "bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 font-bold"
             }`}
           >
             <Clock
               className={`w-4 h-4 ${
                 currentSecondsLeft <= 60
-                  ? "text-red-500"
+                  ? "text-rose-500"
                   : currentSecondsLeft <= 180
                   ? "text-amber-500"
-                  : "text-blue-600"
+                  : "text-indigo-600 dark:text-indigo-400"
               }`}
             />
             <div className="flex flex-col text-right">
-              <span className="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">
-                Sisa Waktu Subtes
+              <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-semibold leading-none">
+                Sisa Waktu
               </span>
               <span className="text-base sm:text-lg font-mono font-bold leading-tight">
                 {formatTime(currentSecondsLeft)}
@@ -334,11 +341,13 @@ export default function ExamRoomPage() {
         {/* Right: Candidate Info, Font Size, Fullscreen & Grid Drawer Trigger */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Font Resizer */}
-          <div className="hidden md:flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+          <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setFontSizeLevel("normal")}
-              className={`px-2 py-1 text-xs rounded font-bold transition-all ${
-                fontSizeLevel === "normal" ? "bg-white text-slate-800 shadow-xs" : "text-slate-500"
+              className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all ${
+                fontSizeLevel === "normal"
+                  ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
+                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
               }`}
               title="Ukuran teks normal"
             >
@@ -346,8 +355,10 @@ export default function ExamRoomPage() {
             </button>
             <button
               onClick={() => setFontSizeLevel("large")}
-              className={`px-2 py-1 text-xs rounded font-bold transition-all ${
-                fontSizeLevel === "large" ? "bg-white text-slate-800 shadow-xs" : "text-slate-500"
+              className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all ${
+                fontSizeLevel === "large"
+                  ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
+                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
               }`}
               title="Ukuran teks besar"
             >
@@ -355,8 +366,10 @@ export default function ExamRoomPage() {
             </button>
             <button
               onClick={() => setFontSizeLevel("xlarge")}
-              className={`px-2 py-1 text-xs rounded font-bold transition-all ${
-                fontSizeLevel === "xlarge" ? "bg-white text-slate-800 shadow-xs" : "text-slate-500"
+              className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all ${
+                fontSizeLevel === "xlarge"
+                  ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
+                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
               }`}
               title="Ukuran teks ekstra besar"
             >
@@ -367,19 +380,19 @@ export default function ExamRoomPage() {
           {/* Fullscreen Button */}
           <button
             onClick={toggleFullscreen}
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors hidden sm:inline-flex"
+            className="p-2 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors hidden sm:inline-flex"
             title="Layar Penuh"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
 
           {/* Candidate Profile Pill */}
-          <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200">
-            <div className="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-xs">
+          <div className="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
               <User className="w-4 h-4" />
             </div>
             <div className="text-left text-xs">
-              <div className="font-bold text-slate-800 leading-tight">Peserta UTBK</div>
+              <div className="font-bold text-slate-800 dark:text-slate-200 leading-tight">Peserta UTBK</div>
               <div className="text-[10px] text-slate-400 font-mono">26-0391-0812</div>
             </div>
           </div>
@@ -387,7 +400,7 @@ export default function ExamRoomPage() {
           {/* Mobile Grid Toggle */}
           <button
             onClick={() => setIsGridOpen(!isGridOpen)}
-            className="lg:hidden p-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1.5 text-xs font-bold"
+            className="lg:hidden p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1.5 text-xs font-bold"
           >
             <Grid className="w-4 h-4" />
             <span>Nomor</span>
@@ -396,14 +409,14 @@ export default function ExamRoomPage() {
       </header>
 
       {/* Progress countdown bar */}
-      <div className="h-1 bg-slate-200 w-full overflow-hidden shrink-0">
+      <div className="h-1 bg-slate-200 dark:bg-slate-800 w-full overflow-hidden shrink-0">
         <div
           className={`h-full transition-all duration-1000 ${
             currentSecondsLeft <= 60
-              ? "bg-red-500"
+              ? "bg-rose-500"
               : currentSecondsLeft <= 180
               ? "bg-amber-500"
-              : "bg-blue-600"
+              : "bg-indigo-600"
           }`}
           style={{ width: `${timerPercentage}%` }}
         />
@@ -412,41 +425,41 @@ export default function ExamRoomPage() {
       {/* 2. Main Exam Body (Question Container + Side Question Grid Drawer) */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left/Center: Question Viewing & Answering Area */}
-        <main className="flex-1 flex flex-col overflow-y-auto bg-slate-50/70 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 flex flex-col overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col justify-between">
             {currentQuestion ? (
-              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 mb-6">
+              <div className="open-card p-6 sm:p-8 mb-6">
                 {/* Question Info Bar */}
-                <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+                <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-extrabold text-sm sm:text-base tracking-wide">
+                    <span className="px-3 py-1 rounded-xl bg-indigo-600 text-white font-extrabold text-xs sm:text-sm tracking-wide">
                       Soal No. {currentQuestionIndex + 1}
                     </span>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
                       {currentQuestion.topic}
                     </span>
                   </div>
 
-                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                     {currentQuestion.difficulty}
                   </span>
                 </div>
 
                 {/* Stimulus Context (if any) */}
                 {currentQuestion.stimulus && (
-                  <div className="mb-6 p-4 sm:p-5 rounded-xl bg-slate-50/80 border border-slate-200 text-slate-800 text-sm leading-relaxed border-l-4 border-l-blue-600">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-2 flex items-center gap-1.5">
+                  <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white text-sm leading-relaxed border-l-4 border-l-indigo-600 shadow-xs">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
                       <BookOpen className="w-3.5 h-3.5" />
                       Wacana / Konteks Stimulus:
                     </div>
-                    <MathRenderer content={currentQuestion.stimulus} className="text-slate-800 text-sm sm:text-base leading-relaxed" />
+                    <MathRenderer content={currentQuestion.stimulus} className="text-sm sm:text-base leading-relaxed text-slate-900 dark:text-white" />
                   </div>
                 )}
 
                 {/* Question Prompt */}
                 <div className="mb-8">
-                  <h2 className={`font-semibold text-slate-900 ${textSizeClass}`}>
-                    <MathRenderer content={currentQuestion.questionText} />
+                  <h2 className={`font-semibold text-slate-900 dark:text-white ${textSizeClass}`}>
+                    <MathRenderer content={currentQuestion.questionText} className="text-slate-900 dark:text-white" />
                   </h2>
                 </div>
 
@@ -458,23 +471,23 @@ export default function ExamRoomPage() {
                       <button
                         key={opt.key}
                         onClick={() => handleSelectOption(opt.key)}
-                        className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-4 group ${
+                        className={`w-full text-left p-4 rounded-xl border transition-all flex items-start gap-4 group ${
                           isSelected
-                            ? "bg-blue-50/70 border-blue-600 text-blue-950 shadow-sm"
-                            : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 text-slate-800"
+                            ? "bg-indigo-500/15 border-indigo-500 text-slate-900 dark:text-white ring-2 ring-indigo-500/30 shadow-xs"
+                            : "border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 hover:border-indigo-500/50 hover:bg-indigo-50/30 dark:hover:bg-slate-800/80 text-slate-900 dark:text-white"
                         }`}
                       >
                         <span
-                          className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 transition-colors ${
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
                             isSelected
-                              ? "bg-blue-600 text-white shadow-sm"
-                              : "bg-slate-100 text-slate-600 group-hover:bg-slate-200"
+                              ? "bg-indigo-600 text-white shadow-xs"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 group-hover:text-indigo-600 dark:group-hover:text-white border border-slate-200/80 dark:border-slate-700"
                           }`}
                         >
                           {opt.key}
                         </span>
-                        <div className="flex-1 pt-1 text-sm sm:text-base font-normal leading-relaxed">
-                          <MathRenderer content={opt.text} />
+                        <div className="flex-1 pt-1 text-sm sm:text-base font-medium leading-relaxed text-slate-900 dark:text-white">
+                          <MathRenderer content={opt.text} className="text-slate-900 dark:text-white" />
                         </div>
                       </button>
                     );
@@ -482,9 +495,9 @@ export default function ExamRoomPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center my-auto">
+              <div className="open-card p-12 text-center my-auto">
                 <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                <p className="text-slate-600 font-semibold">Tidak ada soal yang ditemukan untuk subtes ini.</p>
+                <p className="text-slate-600 dark:text-slate-400 font-semibold">Tidak ada soal yang ditemukan untuk subtes ini.</p>
               </div>
             )}
           </div>
@@ -492,42 +505,42 @@ export default function ExamRoomPage() {
 
         {/* Right: Side Drawer Question Number Grid */}
         <aside
-          className={`w-80 bg-white border-l border-slate-200 flex flex-col shrink-0 z-20 transition-all duration-300 ${
+          className={`w-80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-l border-slate-200/80 dark:border-slate-800 flex flex-col shrink-0 z-20 transition-all duration-300 ${
             isGridOpen
               ? "absolute inset-y-0 right-0 shadow-2xl flex"
               : "hidden lg:flex"
           }`}
         >
           {/* Drawer Header */}
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-sm text-slate-900">
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                 Daftar Nomor Soal
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {currentSubtest?.meta.name}
               </p>
             </div>
             <button
               onClick={() => setIsGridOpen(false)}
-              className="lg:hidden p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+              className="lg:hidden p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Legend Statuses */}
-          <div className="p-4 bg-slate-50/80 border-b border-slate-100 grid grid-cols-3 gap-2 text-center">
-            <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
-              <div className="text-base font-extrabold">{answeredInSubtest}</div>
+          <div className="p-4 bg-slate-50/50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-center">
+            <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+              <div className="text-base font-extrabold font-mono">{answeredInSubtest}</div>
               <div className="text-[10px] font-semibold">Dijawab</div>
             </div>
-            <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
-              <div className="text-base font-extrabold">{flaggedInSubtest}</div>
+            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400">
+              <div className="text-base font-extrabold font-mono">{flaggedInSubtest}</div>
               <div className="text-[10px] font-semibold">Ragu-Ragu</div>
             </div>
-            <div className="p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-700">
-              <div className="text-base font-extrabold">{unansweredInSubtest}</div>
+            <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+              <div className="text-base font-extrabold font-mono">{unansweredInSubtest}</div>
               <div className="text-[10px] font-semibold">Kosong</div>
             </div>
           </div>
@@ -540,7 +553,7 @@ export default function ExamRoomPage() {
                 const isAns = answers[q.id] != null;
                 const isFlg = Boolean(flagged[q.id]);
 
-                let bgClass = "bg-white border-slate-300 text-slate-700 hover:border-slate-400";
+                let bgClass = "border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/80 text-slate-800 dark:text-white hover:border-indigo-400 dark:hover:border-slate-600";
                 if (isFlg) {
                   bgClass = "bg-amber-400 border-amber-500 text-slate-950 font-bold shadow-xs";
                 } else if (isAns) {
@@ -554,8 +567,8 @@ export default function ExamRoomPage() {
                       setCurrentQuestionIndex(idx);
                       setIsGridOpen(false);
                     }}
-                    className={`h-11 rounded-xl border-2 flex flex-col items-center justify-center text-xs font-semibold transition-all relative ${bgClass} ${
-                      isCurrent ? "ring-2 ring-blue-600 ring-offset-2 scale-105 z-10" : ""
+                    className={`h-11 rounded-xl border flex flex-col items-center justify-center text-xs font-semibold transition-all relative ${bgClass} ${
+                      isCurrent ? "ring-2 ring-indigo-500 ring-offset-2 scale-105 z-10" : ""
                     }`}
                   >
                     <span>{idx + 1}</span>
@@ -571,8 +584,8 @@ export default function ExamRoomPage() {
           </div>
 
           {/* Subtest Quick Switcher Indicator */}
-          <div className="p-4 border-t border-slate-100 bg-slate-50 text-xs">
-            <div className="text-slate-500 mb-2 font-medium">Progres Subtes:</div>
+          <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs">
+            <div className="text-slate-500 dark:text-slate-400 mb-2 font-medium">Progres Subtes:</div>
             <div className="space-y-1.5">
               {examPackage.subtests.map((st, idx) => {
                 const isPassed = idx < currentSubtestIndex;
@@ -582,10 +595,10 @@ export default function ExamRoomPage() {
                     key={st.meta.id}
                     className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] ${
                       isNow
-                        ? "bg-blue-100/70 text-blue-900 font-bold border border-blue-200"
+                        ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-500/20"
                         : isPassed
                         ? "text-slate-400 line-through"
-                        : "text-slate-500"
+                        : "text-slate-500 dark:text-slate-400"
                     }`}
                   >
                     <span className="truncate max-w-[170px]">{st.meta.name.split(" - ")[1] || st.meta.name}</span>
@@ -599,30 +612,30 @@ export default function ExamRoomPage() {
       </div>
 
       {/* 3. Bottom Action Bar */}
-      <footer className="h-18 bg-white border-t border-slate-200/90 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 z-30 shadow-sm">
+      <footer className="h-18 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 z-30 shadow-xs">
         {/* Sebelumnya */}
         <button
           onClick={handlePrevQuestion}
           disabled={currentQuestionIndex === 0}
-          className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn btn-secondary text-xs sm:text-sm py-2 px-4 disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4 mr-1" />
           <span>Sebelumnya</span>
         </button>
 
         {/* Center: Ragu-Ragu Toggle Button */}
         <button
           onClick={handleToggleFlagged}
-          className={`inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 transition-all shadow-sm ${
+          className={`inline-flex items-center gap-2 px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
             isCurrentFlagged
-              ? "bg-amber-400 text-slate-950 border-amber-500 hover:bg-amber-500"
-              : "bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+              ? "bg-amber-400 dark:bg-amber-500 text-slate-950 border-amber-500 shadow-md shadow-amber-500/20"
+              : "border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
           }`}
         >
           <input
             type="checkbox"
             checked={isCurrentFlagged}
-            onChange={() => {}} // Controlled by button click
+            onChange={() => {}}
             className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-400"
           />
           <span>Ragu-Ragu</span>
@@ -633,17 +646,17 @@ export default function ExamRoomPage() {
           {currentQuestionIndex < questions.length - 1 ? (
             <button
               onClick={handleNextQuestion}
-              className="inline-flex items-center gap-1.5 px-5 sm:px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/20 transition-all hover:scale-105 active:scale-95"
+              className="btn btn-primary text-xs sm:text-sm py-2 px-5"
             >
               <span>Berikutnya</span>
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4 ml-1" />
             </button>
           ) : (
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="inline-flex items-center gap-1.5 px-5 sm:px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-500/20 transition-all hover:scale-105 active:scale-95"
+              className="btn bg-gradient-to-t from-emerald-600 to-emerald-500 text-white text-xs sm:text-sm py-2 px-5 shadow-md shadow-emerald-500/25 hover:from-emerald-500 hover:to-emerald-400"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 mr-1.5" />
               <span>{isLastSubtest ? "Kumpulkan Ujian" : "Selesai Subtes"}</span>
             </button>
           )}
@@ -652,19 +665,19 @@ export default function ExamRoomPage() {
 
       {/* 4. Confirmation Dialog Before Submitting Subtest / Final Exam */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden">
-            <div className="p-6 bg-gradient-to-r from-blue-900 to-indigo-900 text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="open-card max-w-lg w-full overflow-hidden shadow-2xl p-0">
+            <div className="p-6 bg-gradient-to-r from-indigo-900 to-purple-900 text-white">
               <h3 className="text-xl font-black">
                 {isLastSubtest ? "Konfirmasi Kumpulkan Try Out" : "Selesai Mengerjakan Subtes?"}
               </h3>
-              <p className="text-xs text-blue-200 mt-1">
+              <p className="text-xs text-indigo-200 mt-1">
                 {currentSubtest?.meta.name}
               </p>
             </div>
 
             <div className="p-6 space-y-4">
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {isLastSubtest
                   ? "Anda berada di subtes terakhir. Setelah mengumpulkan ujian, seluruh jawaban akan dihitung dengan sistem IRT skala 200–1000 dan tidak dapat diubah lagi."
                   : "Setelah menyelesaikan subtes ini, Anda akan otomatis berpindah ke subtes berikutnya dan TIDAK DAPAT kembali ke subtes ini sesuai aturan resmi UTBK."}
@@ -672,23 +685,23 @@ export default function ExamRoomPage() {
 
               {/* Status Breakdown */}
               <div className="grid grid-cols-3 gap-2.5 py-2">
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                  <div className="text-lg font-black text-emerald-700">{answeredInSubtest}</div>
-                  <div className="text-[11px] font-semibold text-emerald-800">Dijawab</div>
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
+                  <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono">{answeredInSubtest}</div>
+                  <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Dijawab</div>
                 </div>
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
-                  <div className="text-lg font-black text-amber-700">{flaggedInSubtest}</div>
-                  <div className="text-[11px] font-semibold text-amber-800">Ragu-Ragu</div>
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center">
+                  <div className="text-lg font-black text-amber-600 dark:text-amber-400 font-mono">{flaggedInSubtest}</div>
+                  <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Ragu-Ragu</div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-center">
-                  <div className="text-lg font-black text-slate-700">{unansweredInSubtest}</div>
-                  <div className="text-[11px] font-semibold text-slate-800">Belum Dijawab</div>
+                <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                  <div className="text-lg font-black text-slate-700 dark:text-slate-300 font-mono">{unansweredInSubtest}</div>
+                  <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-400">Kosong</div>
                 </div>
               </div>
 
               {(flaggedInSubtest > 0 || unansweredInSubtest > 0) && (
-                <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                   <span>
                     Masih ada soal yang ragu-ragu atau belum dijawab. Pada UTBK, tidak ada sistem minus poin, disarankan menjawab seluruh soal!
                   </span>
@@ -696,19 +709,19 @@ export default function ExamRoomPage() {
               )}
             </div>
 
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
               <button
                 onClick={() => setShowSubmitModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 transition-colors"
+                className="btn btn-secondary text-xs sm:text-sm py-2 px-4"
               >
                 Periksa Kembali
               </button>
               <button
                 onClick={handleProceedSubtest}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/20 transition-all"
+                className="btn btn-primary text-xs sm:text-sm py-2 px-5"
               >
-                <span>{isLastSubtest ? "Kumpulkan Sekarang" : "Lanjut Subtes Berikutnya"}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{isLastSubtest ? "Kumpulkan Sekarang" : "Lanjut Subtes"}</span>
+                <ArrowRight className="w-4 h-4 ml-1" />
               </button>
             </div>
           </div>
@@ -717,24 +730,24 @@ export default function ExamRoomPage() {
 
       {/* 5. Subtest Time Expired Auto-Submit Modal */}
       {showTimeExpiredModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden text-center p-6 sm:p-8 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-2 animate-bounce">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="open-card max-w-md w-full text-center p-6 sm:p-8 space-y-4">
+            <div className="w-16 h-16 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-2 animate-bounce">
               <Clock className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-black text-slate-900">
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">
               Waktu Subtes Telah Habis!
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Alokasi waktu untuk subtes <strong className="text-slate-800">{currentSubtest?.meta.name}</strong> telah selesai. Sesuai regulasi UTBK resmi, sistem secara otomatis menyimpan seluruh lembar jawaban Anda.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Alokasi waktu untuk subtes <strong className="text-slate-800 dark:text-slate-200">{currentSubtest?.meta.name}</strong> telah selesai. Sesuai regulasi UTBK resmi, sistem secara otomatis menyimpan seluruh lembar jawaban Anda.
             </p>
             <div className="pt-2">
               <button
                 onClick={handleProceedSubtest}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition-all"
+                className="btn btn-primary w-full text-sm py-3"
               >
                 <span>{isLastSubtest ? "Lihat Hasil & Rapor Skor" : "Mulai Subtes Selanjutnya"}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 ml-1.5" />
               </button>
             </div>
           </div>

@@ -50,13 +50,13 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       if (listItems.length > 0) {
         if (isOrderedList) {
           elements.push(
-            <ol key={key} className="my-2 ml-5 list-decimal space-y-1.5 text-slate-700 text-sm leading-relaxed">
+            <ol key={key} className="my-2 ml-5 list-decimal space-y-1.5 text-slate-800 dark:text-slate-200 text-sm leading-relaxed">
               {listItems}
             </ol>
           );
         } else {
           elements.push(
-            <ul key={key} className="my-2 ml-5 list-disc space-y-1.5 text-slate-700 text-sm leading-relaxed">
+            <ul key={key} className="my-2 ml-5 list-disc space-y-1.5 text-slate-800 dark:text-slate-200 text-sm leading-relaxed">
               {listItems}
             </ul>
           );
@@ -102,13 +102,13 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
           );
         } else if (token.startsWith('**') && token.endsWith('**')) {
           parts.push(
-            <strong key={match.index} className="font-semibold text-slate-900">
+            <strong key={match.index} className="font-semibold text-slate-900 dark:text-white">
               {renderInline(token.slice(2, -2))}
             </strong>
           );
         } else if (token.startsWith('*') && token.endsWith('*')) {
           parts.push(
-            <em key={match.index} className="italic text-slate-800">
+            <em key={match.index} className="italic text-slate-800 dark:text-slate-200">
               {renderInline(token.slice(1, -1))}
             </em>
           );
@@ -116,7 +116,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
           parts.push(
             <code
               key={match.index}
-              className="px-1.5 py-0.5 rounded bg-slate-100 text-brand-700 font-mono text-xs border border-slate-200"
+              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 font-mono text-xs border border-slate-200 dark:border-slate-700"
             >
               {token.slice(1, -1)}
             </code>
@@ -180,7 +180,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       if (trimmed.startsWith('#### ')) {
         flushList(`list-before-h4-${index}`);
         elements.push(
-          <h4 key={`h4-${index}`} className="text-sm font-bold text-slate-900 mt-3 mb-1.5">
+          <h4 key={`h4-${index}`} className="text-sm font-bold text-slate-900 dark:text-white mt-3 mb-1.5">
             {renderInline(trimmed.replace('#### ', ''))}
           </h4>
         );
@@ -189,7 +189,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       if (trimmed.startsWith('### ')) {
         flushList(`list-before-h3-${index}`);
         elements.push(
-          <h3 key={`h3-${index}`} className="text-base font-bold text-slate-900 mt-4 mb-2 flex items-center gap-1.5">
+          <h3 key={`h3-${index}`} className="text-base font-bold text-slate-900 dark:text-white mt-4 mb-2 flex items-center gap-1.5">
             {renderInline(trimmed.replace('### ', ''))}
           </h3>
         );
@@ -198,7 +198,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       if (trimmed.startsWith('## ')) {
         flushList(`list-before-h2-${index}`);
         elements.push(
-          <h2 key={`h2-${index}`} className="text-lg font-bold text-slate-900 mt-5 mb-2 pb-1 border-b border-slate-200">
+          <h2 key={`h2-${index}`} className="text-lg font-bold text-slate-900 dark:text-white mt-5 mb-2 pb-1 border-b border-slate-200 dark:border-slate-800">
             {renderInline(trimmed.replace('## ', ''))}
           </h2>
         );
@@ -207,7 +207,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       if (trimmed.startsWith('# ')) {
         flushList(`list-before-h1-${index}`);
         elements.push(
-          <h1 key={`h1-${index}`} className="text-xl font-extrabold text-slate-900 mt-5 mb-3">
+          <h1 key={`h1-${index}`} className="text-xl font-extrabold text-slate-900 dark:text-white mt-5 mb-3">
             {renderInline(trimmed.replace('# ', ''))}
           </h1>
         );
@@ -217,7 +217,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       // Horizontal rule
       if (trimmed === '---' || trimmed === '***') {
         flushList(`list-before-hr-${index}`);
-        elements.push(<hr key={`hr-${index}`} className="my-3 border-slate-200" />);
+        elements.push(<hr key={`hr-${index}`} className="my-3 border-slate-200 dark:border-slate-800" />);
         return;
       }
 
@@ -227,7 +227,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
         elements.push(
           <blockquote
             key={`quote-${index}`}
-            className="my-2.5 pl-3.5 py-1.5 border-l-4 border-brand-500 bg-brand-50/40 rounded-r text-slate-700 italic text-sm"
+            className="my-2.5 pl-3.5 py-1.5 border-l-4 border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40 rounded-r text-slate-750 dark:text-slate-200 italic text-sm"
           >
             {renderInline(trimmed.replace(/^>\s*/, ''))}
           </blockquote>
@@ -273,7 +273,7 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ content, className =
       }
 
       elements.push(
-        <p key={`p-${index}`} className="my-2 text-slate-700 text-sm leading-relaxed">
+        <p key={`p-${index}`} className="my-2 text-slate-800 dark:text-slate-100 text-sm leading-relaxed">
           {renderInline(line)}
         </p>
       );

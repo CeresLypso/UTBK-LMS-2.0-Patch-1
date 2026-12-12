@@ -36,9 +36,10 @@ export interface AiChatMessage {
     snippet?: string;
   };
   suggestedFollowUps?: string[];
+  isFallback?: boolean;
 }
 
-export interface AiInstinctRequest {
+export interface AiCognitiveRequest {
   message: string;
   mode: AiMode;
   questionContext?: AiQuestionContext;
@@ -46,12 +47,17 @@ export interface AiInstinctRequest {
   targetMajor?: string;
   subtestId?: string;
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  apiKey?: string;
 }
 
-export interface AiInstinctResponse {
+export interface AiCognitiveResponse {
   reply: string;
   mode: AiMode;
   suggestedFollowUps?: string[];
   fallbackUsed?: boolean;
   modelUsed?: string;
 }
+
+// Backwards-compatible aliases
+export type AiInstinctRequest = AiCognitiveRequest;
+export type AiInstinctResponse = AiCognitiveResponse;

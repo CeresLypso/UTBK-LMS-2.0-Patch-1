@@ -10,14 +10,18 @@
   --card: #ffffff;
   --card-foreground: #0f172a;
   --border: #e2e8f0;
-  --primary: #002b49;        /* FTUI Deep Navy */
-  --primary-hover: #001f35;
-  --primary-foreground: #ffffff;
-  --accent: #f4b41a;         /* UI Yellow / Makara Gold */
-  --accent-hover: #e5a408;
-  --accent-foreground: #002b49;
   --muted: #64748b;
   --muted-bg: #f1f5f9;
+}
+
+.dark {
+  --background: #090d16;
+  --foreground: #f8fafc;
+  --card: #0f172a;
+  --card-foreground: #f8fafc;
+  --border: #1e293b;
+  --muted: #94a3b8;
+  --muted-bg: #1e293b;
 }
 
 @layer base {
@@ -29,32 +33,46 @@
     color: var(--foreground);
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 }
 
-/* Academic Card & Border Styles (FTUI Inspired) */
-.academic-card {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-top: 3px solid #002b49;
-  transition: all 0.2s ease-in-out;
-}
+/* Open React Template Inspired Buttons */
+@layer components {
+  .btn,
+  .btn-sm {
+    @apply inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none;
+  }
 
-.academic-card:hover {
-  border-top-color: #f4b41a;
-  box-shadow: 0 10px 25px -5px rgba(0, 43, 73, 0.08);
-}
+  .btn {
+    @apply px-5 py-2.5 font-semibold;
+  }
 
-.academic-badge-gold {
-  background-color: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
-}
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs font-semibold;
+  }
 
-.academic-badge-navy {
-  background-color: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid #bae6fd;
+  .btn-primary {
+    @apply bg-gradient-to-t from-indigo-600 to-indigo-500 text-white shadow-md shadow-indigo-500/25 hover:from-indigo-500 hover:to-indigo-400 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60;
+  }
+
+  /* Form Inputs */
+  .form-input {
+    @apply w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 backdrop-blur-sm transition-all focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20;
+  }
+
+  /* Ambient Glass & Card */
+  .open-card {
+    @apply rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl shadow-sm transition-all duration-300 hover:border-indigo-500/40 hover:shadow-lg dark:hover:shadow-indigo-500/5;
+  }
 }
 
 /* Custom Scrollbar */
@@ -63,12 +81,18 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 4px;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }

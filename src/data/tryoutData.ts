@@ -1202,6 +1202,21 @@ export function saveResultToStorage(result: ExamSubmissionResult): void {
     const current = getSavedResults();
     const updated = [result, ...current.filter((r) => r.id !== result.id)];
     localStorage.setItem("snbt_tryout_results", JSON.stringify(updated));
+
+    // Dynamic import to avoid circular dependency
+    import("@/lib/supabase").then(({ recordTryoutResult }) => {
+      recordTryoutResult({
+        tryout_id: result.packageId,
+        tryout_title: result.packageTitle,
+        total_score: Math.round((result.totalCorrect / (result.totalQuestions || 1)) * 100),
+        irt_score: result.overallIrtScore,
+        correct_count: result.totalCorrect,
+        wrong_count: result.totalIncorrect,
+        unanswered_count: result.totalUnanswered,
+        duration_seconds: result.totalDurationSeconds,
+        completed_at: result.submittedAt,
+      }).catch((e) => console.warn("Supabase recordTryoutResult sync warning:", e));
+    });
   } catch (err) {
     console.error("Failed to save tryout result to localStorage:", err);
   }

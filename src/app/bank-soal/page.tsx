@@ -219,49 +219,46 @@ function BankSoalContent() {
   const difficulties: string[] = ["Semua", "Mudah", "Sedang", "HOTS"];
 
   return (
-    <div className="min-h-screen bg-slate-50/70 pb-20 pt-8">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Hero Header */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-800 p-8 sm:p-10 text-white shadow-xl shadow-indigo-900/10 mb-8">
-          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-blue-100 border border-white/20 mb-3">
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                <span>Koleksi Soal HOTS Terupdate Sesuai Kisi-kisi BPPP 2025</span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                Bank Soal UTBK Interaktif
-              </h1>
-              <p className="mt-2 text-sm sm:text-base text-blue-100 max-w-2xl leading-relaxed">
-                Asah kecepatan dan ketepatan berpikir kritis dengan mode latihan instan, pembahasan
-                langkah demi langkah (KaTeX), dan petunjuk sokratik cerdas AI Instinct.
-              </p>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 md:py-12 space-y-8">
+      {/* Hero Header */}
+      <div className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-900/60 via-purple-900/40 to-slate-900/70 p-6 sm:p-8 backdrop-blur-xl shadow-lg">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/20 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-300 mb-3 backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+              <span>Koleksi Soal HOTS Terupdate Sesuai Kisi-kisi BPPP 2026</span>
             </div>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+              Bank Soal UTBK Interaktif
+            </h1>
+            <p className="mt-2 text-xs sm:text-sm text-indigo-100/80 max-w-2xl leading-relaxed">
+              Asah kecepatan dan ketepatan berpikir kritis dengan mode latihan mandiri, pembahasan
+              notasi matematis KaTeX, dan asistensi penalaran sokratik AI Instinct.
+            </p>
+          </div>
 
-            {/* Quick Stats Pill */}
-            <div className="flex flex-wrap lg:flex-col gap-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-4 min-w-[240px]">
-              <div className="flex items-center justify-between gap-4 text-xs">
-                <span className="text-blue-100 font-medium">Soal Dijawab:</span>
-                <span className="font-bold text-white text-sm">
-                  {stats.answered} / {stats.total}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4 text-xs">
-                <span className="text-blue-100 font-medium">Tingkat Akurasi:</span>
-                <span className="font-bold text-emerald-300 text-sm">{stats.accuracy}%</span>
-              </div>
-              <div className="flex items-center justify-between gap-4 text-xs">
-                <span className="text-blue-100 font-medium">Tersimpan:</span>
-                <span className="font-bold text-amber-300 text-sm">{bookmarkedIds.length} Soal</span>
-              </div>
+          {/* Quick Stats Pill */}
+          <div className="flex flex-wrap lg:flex-col gap-2.5 rounded-2xl border border-white/10 bg-white/10 dark:bg-slate-900/40 p-4 backdrop-blur-md min-w-[220px]">
+            <div className="flex items-center justify-between gap-4 text-xs">
+              <span className="text-indigo-100 font-medium">Soal Dijawab:</span>
+              <span className="font-bold text-white font-mono">
+                {stats.answered} / {stats.total}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-4 text-xs">
+              <span className="text-indigo-100 font-medium">Tingkat Akurasi:</span>
+              <span className="font-bold text-emerald-300 font-mono">{stats.accuracy}%</span>
+            </div>
+            <div className="flex items-center justify-between gap-4 text-xs">
+              <span className="text-indigo-100 font-medium">Tersimpan:</span>
+              <span className="font-bold text-amber-300 font-mono">{bookmarkedIds.length} Soal</span>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Live Filter Controls */}
-        <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs mb-8 space-y-4">
+      {/* Live Filter Controls */}
+      <div className="open-card p-5 space-y-4">
           {/* Subtest Selector Pills */}
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -385,37 +382,37 @@ function BankSoalContent() {
               <div
                 key={q.id}
                 className={cn(
-                  "rounded-2xl bg-white border transition-all duration-200 overflow-hidden shadow-xs",
+                  "open-card overflow-hidden",
                   isAnswered
                     ? isCorrect
-                      ? "border-emerald-300 ring-1 ring-emerald-400/20"
-                      : "border-rose-300 ring-1 ring-rose-400/20"
-                    : "border-slate-200/90 hover:border-slate-300"
+                      ? "border-emerald-500/40 ring-1 ring-emerald-500/20"
+                      : "border-rose-500/40 ring-1 ring-rose-500/20"
+                    : ""
                 )}
               >
                 {/* Card Header Bar */}
-                <div className="bg-slate-50/80 px-6 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div className="bg-slate-50/80 dark:bg-slate-800/60 px-6 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-white font-extrabold text-xs">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600 text-white font-extrabold text-xs">
                       {qIndex + 1}
                     </span>
-                    <span className="rounded-md bg-blue-100 text-blue-800 px-2 py-0.5 text-xs font-bold">
+                    <span className="rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 px-2 py-0.5 text-xs font-bold">
                       {q.subtestId} - {subtestInfo?.name}
                     </span>
                     <span
                       className={cn(
                         "rounded-md px-2 py-0.5 text-[11px] font-bold",
                         q.difficulty === "HOTS"
-                          ? "bg-rose-100 text-rose-700"
+                          ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
                           : q.difficulty === "Sedang"
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-emerald-100 text-emerald-700"
+                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
                       )}
                     >
                       {q.difficulty}
                     </span>
                     {q.sourceYear && (
-                      <span className="text-[11px] text-slate-600 font-medium">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                         • {q.sourceYear}
                       </span>
                     )}
@@ -426,7 +423,7 @@ function BankSoalContent() {
                     {isAnswered && (
                       <button
                         onClick={() => handleResetQuestion(q.id)}
-                        className="text-xs text-slate-600 hover:text-slate-700 flex items-center gap-1 mr-1"
+                        className="text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-600 flex items-center gap-1 mr-1"
                         title="Ulangi soal ini"
                       >
                         <RotateCcw className="h-3 w-3" />
@@ -438,8 +435,8 @@ function BankSoalContent() {
                       className={cn(
                         "p-1.5 rounded-lg transition",
                         isBookmarked
-                          ? "text-amber-500 bg-amber-50"
-                          : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                          ? "text-amber-500 bg-amber-500/10"
+                          : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                       )}
                       title={isBookmarked ? "Hapus dari simpanan" : "Simpan soal"}
                     >
@@ -453,27 +450,27 @@ function BankSoalContent() {
                 {/* Card Body */}
                 <div className="p-6">
                   {/* Topic badge */}
-                  <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">
-                    Topik: {q.topic} {q.subtopic && <span className="normal-case font-normal text-slate-600">({q.subtopic})</span>}
+                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+                    Topik: {q.topic} {q.subtopic && <span className="normal-case font-normal text-slate-500 dark:text-slate-400">({q.subtopic})</span>}
                   </p>
 
                   {/* Passage Text (if any) */}
                   {q.passage && (
-                    <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <div className="mb-5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-4 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed border-l-4 border-l-indigo-600">
                       {q.passageTitle && (
-                        <p className="font-bold text-slate-900 mb-2 border-b border-slate-200 pb-1">
+                        <p className="font-bold text-slate-900 dark:text-white mb-2 border-b border-slate-200 dark:border-slate-700 pb-1">
                           Wacana: {q.passageTitle}
                         </p>
                       )}
-                      <p className="whitespace-pre-line italic text-slate-600">
-                        <MathRenderer content={q.passage} />
+                      <p className="whitespace-pre-line italic text-slate-700 dark:text-slate-200">
+                        <MathRenderer content={q.passage} className="text-slate-900 dark:text-white" />
                       </p>
                     </div>
                   )}
 
                   {/* Question Prompt */}
-                  <div className="text-sm sm:text-base font-semibold text-slate-900 mb-5 leading-relaxed whitespace-pre-line">
-                    <MathRenderer content={q.question} />
+                  <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-5 leading-relaxed whitespace-pre-line">
+                    <MathRenderer content={q.question} className="text-slate-900 dark:text-white" />
                   </div>
 
                   {/* Options A - E */}
@@ -483,17 +480,17 @@ function BankSoalContent() {
                       const isCorrectKey = opt.id === q.correctAnswer;
 
                       let style =
-                        "border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 text-slate-800 bg-white";
+                        "border-slate-200/80 dark:border-slate-800 hover:border-indigo-500 hover:bg-indigo-50/20 dark:hover:bg-slate-800 text-slate-900 dark:text-white bg-white/80 dark:bg-slate-900/80";
 
                       if (isAnswered) {
                         if (isCorrectKey) {
                           style =
-                            "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold ring-2 ring-emerald-500/20";
+                            "border-emerald-500 bg-emerald-500/15 text-emerald-950 dark:text-emerald-100 font-semibold ring-2 ring-emerald-500/30";
                         } else if (isSelected) {
                           style =
-                            "border-rose-500 bg-rose-50 text-rose-950 font-semibold ring-2 ring-rose-500/20";
+                            "border-rose-500 bg-rose-500/15 text-rose-950 dark:text-rose-100 font-semibold ring-2 ring-rose-500/30";
                         } else {
-                          style = "border-slate-200 bg-slate-50/50 text-slate-400 opacity-60";
+                          style = "border-slate-200/50 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/40 text-slate-400 dark:text-slate-500 opacity-60";
                         }
                       }
 
@@ -515,14 +512,14 @@ function BankSoalContent() {
                                 : isAnswered && isSelected
                                 ? "bg-rose-600 text-white"
                                 : isSelected
-                                ? "bg-blue-600 text-white"
-                                : "bg-slate-100 text-slate-600"
+                                ? "bg-indigo-600 text-white"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
                             )}
                           >
                             {opt.id}
                           </span>
-                          <span className="pt-0.5 leading-relaxed flex-1">
-                            <MathRenderer content={opt.text} />
+                          <span className="pt-0.5 leading-relaxed flex-1 text-slate-900 dark:text-white">
+                            <MathRenderer content={opt.text} className="text-slate-900 dark:text-white" />
                           </span>
 
                           {isAnswered && isCorrectKey && (
@@ -540,10 +537,10 @@ function BankSoalContent() {
                   {isAnswered && (
                     <div
                       className={cn(
-                        "rounded-xl p-4 text-xs sm:text-sm leading-relaxed mb-4 flex items-center justify-between gap-3",
+                        "rounded-xl p-4 text-xs sm:text-sm leading-relaxed mb-4 flex items-center justify-between gap-3 border",
                         isCorrect
-                          ? "bg-emerald-50 border border-emerald-200 text-emerald-900"
-                          : "bg-rose-50 border border-rose-200 text-rose-900"
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
+                          : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200"
                       )}
                     >
                       <div className="flex items-center gap-2 font-bold">
@@ -574,7 +571,7 @@ function BankSoalContent() {
                   )}
 
                   {/* Actions Bar: Socratic AI Hints & Explanation Toggle */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-2">
                       {/* Socratic Hint Button */}
                       <button
@@ -587,12 +584,12 @@ function BankSoalContent() {
                         className={cn(
                           "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition",
                           isHintsOpen
-                            ? "bg-indigo-100 text-indigo-700"
-                            : "bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
+                            ? "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"
+                            : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 border border-indigo-200/50 dark:border-indigo-800/50"
                         )}
                       >
                         <Bot className="h-3.5 w-3.5" />
-                        <span>Petunjuk AI Instinct ({q.hints.length})</span>
+                        <span>Petunjuk AI Cognitive ({q.hints.length})</span>
                         {isHintsOpen ? (
                           <ChevronUp className="h-3 w-3" />
                         ) : (
@@ -609,7 +606,7 @@ function BankSoalContent() {
                               [q.id]: !prev[q.id],
                             }))
                           }
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                         >
                           <HelpCircle className="h-3.5 w-3.5 text-slate-400" />
                           <span>{isExplOpen ? "Sembunyikan Solusi" : "Intip Solusi"}</span>
@@ -642,15 +639,15 @@ function BankSoalContent() {
 
                   {/* Socratic Hints Dropdown */}
                   {isHintsOpen && (
-                    <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-violet-50 to-indigo-50 border border-indigo-100 text-xs text-indigo-950 animate-in fade-in duration-200">
-                      <div className="flex items-center gap-2 font-bold text-indigo-900 mb-2">
+                    <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-violet-50 to-indigo-50 dark:from-indigo-950/40 dark:to-violet-950/40 border border-indigo-100 dark:border-indigo-900/60 text-xs text-indigo-950 dark:text-indigo-200 animate-in fade-in duration-200">
+                      <div className="flex items-center gap-2 font-bold text-indigo-900 dark:text-indigo-300 mb-2">
                         <Lightbulb className="h-4 w-4 text-amber-500" />
                         Petunjuk Berpikir Sokratik (Tanpa Membocorkan Jawaban Langsung):
                       </div>
-                      <ol className="list-decimal pl-5 space-y-1.5 text-slate-700">
+                      <ol className="list-decimal pl-5 space-y-1.5 text-slate-700 dark:text-slate-200">
                         {q.hints.map((hint, hIdx) => (
                           <li key={hIdx} className="leading-relaxed">
-                            <MathRenderer content={hint} />
+                            <MathRenderer content={hint} className="text-slate-900 dark:text-white" />
                           </li>
                         ))}
                       </ol>
@@ -659,18 +656,18 @@ function BankSoalContent() {
 
                   {/* Step-by-Step KaTeX Explanation */}
                   {isExplOpen && (
-                    <div className="mt-4 p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed animate-in fade-in duration-200">
-                      <div className="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
-                        <span className="font-extrabold text-blue-600 flex items-center gap-1.5">
-                          <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                    <div className="mt-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-900 dark:text-white leading-relaxed animate-in fade-in duration-200">
+                      <div className="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-700 pb-2">
+                        <span className="font-extrabold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                           Pembahasan Resmi Berstandar UTBK (Kunci: {q.correctAnswer})
                         </span>
-                        <span className="text-[11px] text-slate-600 font-medium">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                           Waktu Ideal: ~{q.averageTimeSeconds || 60} detik
                         </span>
                       </div>
-                      <div className="whitespace-pre-line space-y-2">
-                        <MathRenderer content={q.explanation} />
+                      <div className="whitespace-pre-line space-y-2 text-slate-900 dark:text-white">
+                        <MathRenderer content={q.explanation} className="text-slate-900 dark:text-white" />
                       </div>
                     </div>
                   )}
@@ -702,9 +699,8 @@ function BankSoalContent() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
+    );
+  }
 
 export default function BankSoalPage() {
   return (

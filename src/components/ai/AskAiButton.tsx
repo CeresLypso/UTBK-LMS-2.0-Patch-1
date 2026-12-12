@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Brain, Lightbulb, BookOpen, ChevronDown, GraduationCap, Target } from 'lucide-react';
+import { Brain, Lightbulb, BookOpen, ChevronDown, Sparkles, Target } from 'lucide-react';
 import { AiMode, AiQuestionContext } from '@/types/ai';
-import { openAiInstinct } from '@/lib/ai/ai-events';
+import { openAiCognitive } from '@/lib/ai/ai-events';
 
 export interface AskAiButtonQuestionInput {
   id?: string;
@@ -76,7 +76,7 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
 
   const handleOpen = (selectedMode: AiMode = mode) => {
     const context = getContext();
-    openAiInstinct({
+    openAiCognitive({
       questionContext: context,
       mode: selectedMode,
       autoTriggerPrompt: autoSend
@@ -94,13 +94,13 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
   const getIcon = (m: AiMode) => {
     switch (m) {
       case 'clue':
-        return <Lightbulb className="w-3.5 h-3.5" />;
+        return <Lightbulb className="w-3.5 h-3.5 text-amber-500" />;
       case 'trick':
-        return <Brain className="w-3.5 h-3.5" />;
+        return <Brain className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />;
       case 'deconstruct':
-        return <BookOpen className="w-3.5 h-3.5" />;
+        return <BookOpen className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />;
       default:
-        return <GraduationCap className="w-3.5 h-3.5" />;
+        return <Sparkles className="w-3.5 h-3.5 text-amber-500" />;
     }
   };
 
@@ -112,7 +112,7 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
       ? 'Metode Cepat'
       : mode === 'deconstruct'
       ? 'Bedah Wacana'
-      : 'Asistensi Soal');
+      : 'Tanya AI');
 
   const sizeClasses = {
     xs: 'px-2 py-1 text-[11px] font-semibold gap-1',
@@ -122,17 +122,17 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
 
   const variantClasses = {
     primary:
-      'bg-[#002b49] text-white hover:bg-[#001f35] border border-[#001728] shadow-xs active:scale-95',
+      'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-xs hover:from-indigo-500 hover:to-indigo-400 active:scale-95',
     secondary:
-      'bg-slate-100 text-[#002b49] hover:bg-slate-200 border border-slate-300 active:scale-95',
+      'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 active:scale-95',
     outline:
-      'border border-slate-300 bg-white text-[#002b49] hover:bg-slate-50 hover:border-[#002b49] active:scale-95',
+      'border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 active:scale-95 backdrop-blur-sm',
     subtle:
-      'bg-slate-50 text-slate-800 hover:bg-slate-100 border border-slate-200 active:scale-95',
+      'bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/60 dark:border-indigo-800/60 active:scale-95',
     compact:
-      'p-1.5 rounded text-slate-700 hover:text-[#002b49] hover:bg-slate-100 border border-slate-200',
+      'p-1.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800',
     pill:
-      'rounded-full bg-white text-[#002b49] border border-slate-300 hover:border-[#002b49] px-3.5 py-1 text-xs font-semibold shadow-2xs',
+      'rounded-full bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 px-3.5 py-1 text-xs font-semibold shadow-2xs backdrop-blur-sm',
   };
 
   if (variant === 'compact') {
@@ -143,24 +143,22 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
         className={`inline-flex items-center justify-center transition-colors ${variantClasses.compact} ${className}`}
         title="Buka asistensi penalaran untuk soal ini"
       >
-        <GraduationCap className="w-4 h-4 text-[#002b49]" />
+        <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
       </button>
     );
   }
 
   return (
     <div className="relative inline-flex items-center">
-      <div className="inline-flex rounded shadow-2xs">
+      <div className="inline-flex rounded-xl shadow-2xs overflow-hidden">
         <button
           type="button"
           onClick={() => handleOpen()}
-          className={`inline-flex items-center transition-colors rounded-l ${
-            showModeMenu ? 'rounded-r-none' : 'rounded-r'
+          className={`inline-flex items-center transition-all ${
+            showModeMenu ? 'rounded-l-xl' : 'rounded-xl'
           } ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
         >
-          <span className="text-[#002b49]">
-            {getIcon(mode)}
-          </span>
+          {getIcon(mode)}
           <span>{defaultLabel}</span>
         </button>
 
@@ -171,10 +169,10 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
               e.stopPropagation();
               setMenuOpen(!menuOpen);
             }}
-            className={`border-l border-slate-300 px-1.5 rounded-r hover:bg-black/5 transition-colors ${variantClasses[variant]}`}
+            className={`border-l border-slate-200 dark:border-slate-700/80 px-2 rounded-r-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${variantClasses[variant]}`}
             title="Pilih fokus asistensi"
           >
-            <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
+            <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
           </button>
         )}
       </div>
@@ -185,8 +183,8 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
             className="fixed inset-0 z-40"
             onClick={() => setMenuOpen(false)}
           />
-          <div className="absolute left-0 top-full mt-1.5 w-48 rounded bg-white shadow-lg border border-slate-300 p-1.5 z-50">
-            <div className="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="absolute right-0 top-full mt-1.5 w-52 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 p-1.5 z-50 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               Pilih Fokus Asistensi
             </div>
             <button
@@ -195,9 +193,9 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
                 setMenuOpen(false);
                 handleOpen('clue');
               }}
-              className="w-full text-left px-2 py-1.5 rounded text-xs text-slate-700 hover:bg-slate-100 flex items-center gap-2"
+              className="w-full text-left px-2.5 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition-colors"
             >
-              <Lightbulb className="w-3.5 h-3.5 text-[#002b49]" />
+              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
               <span>Petunjuk Nalar Sokratik</span>
             </button>
             <button
@@ -206,9 +204,9 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
                 setMenuOpen(false);
                 handleOpen('trick');
               }}
-              className="w-full text-left px-2 py-1.5 rounded text-xs text-slate-700 hover:bg-slate-100 flex items-center gap-2"
+              className="w-full text-left px-2.5 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition-colors"
             >
-              <Brain className="w-3.5 h-3.5 text-[#002b49]" />
+              <Brain className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
               <span>Metode & Formula KaTeX</span>
             </button>
             <button
@@ -217,9 +215,9 @@ export const AskAiButton: React.FC<AskAiButtonProps> = ({
                 setMenuOpen(false);
                 handleOpen('deconstruct');
               }}
-              className="w-full text-left px-2 py-1.5 rounded text-xs text-slate-700 hover:bg-slate-100 flex items-center gap-2"
+              className="w-full text-left px-2.5 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 transition-colors"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#002b49]" />
+              <BookOpen className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
               <span>Bedah Wacana Kritis</span>
             </button>
           </div>

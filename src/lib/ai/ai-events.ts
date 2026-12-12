@@ -2,10 +2,14 @@
 
 import { AiMode, AiQuestionContext } from '@/types/ai';
 
-export const AI_INSTINCT_EVENT_NAME = 'snbt_open_ai_instinct';
-export const AI_INSTINCT_CLOSE_EVENT_NAME = 'snbt_close_ai_instinct';
+export const AI_COGNITIVE_EVENT_NAME = 'snbt_open_ai_cognitive';
+export const AI_COGNITIVE_CLOSE_EVENT_NAME = 'snbt_close_ai_cognitive';
 
-export interface OpenAiInstinctDetail {
+// Backwards compatibility event names
+export const AI_INSTINCT_EVENT_NAME = AI_COGNITIVE_EVENT_NAME;
+export const AI_INSTINCT_CLOSE_EVENT_NAME = AI_COGNITIVE_CLOSE_EVENT_NAME;
+
+export interface OpenAiCognitiveDetail {
   mode?: AiMode;
   question?: AiQuestionContext;
   questionContext?: AiQuestionContext;
@@ -16,23 +20,32 @@ export interface OpenAiInstinctDetail {
   targetMajor?: string;
 }
 
+export type OpenAiInstinctDetail = OpenAiCognitiveDetail;
+
 /**
- * Triggers the AI Instinct Drawer to open anywhere in the application.
+ * Triggers the AI Cognitive Drawer to open anywhere in the application.
  * Can pass question context, specific mode, or auto-submit prompt.
  */
-export function openAiInstinct(detail?: OpenAiInstinctDetail): void {
+export function openAiCognitive(detail?: OpenAiCognitiveDetail): void {
   if (typeof window === 'undefined') return;
-  const event = new CustomEvent<OpenAiInstinctDetail>(AI_INSTINCT_EVENT_NAME, {
+  const event = new CustomEvent<OpenAiCognitiveDetail>(AI_COGNITIVE_EVENT_NAME, {
     detail: detail || {},
   });
   window.dispatchEvent(event);
+  // Also dispatch legacy event for any listeners
+  window.dispatchEvent(new CustomEvent('snbt_open_ai_instinct', { detail: detail || {} }));
 }
 
+export const openAiInstinct = openAiCognitive;
+
 /**
- * Closes the AI Instinct Drawer.
+ * Closes the AI Cognitive Drawer.
  */
-export function closeAiInstinct(): void {
+export function closeAiCognitive(): void {
   if (typeof window === 'undefined') return;
-  const event = new CustomEvent(AI_INSTINCT_CLOSE_EVENT_NAME);
+  const event = new CustomEvent(AI_COGNITIVE_CLOSE_EVENT_NAME);
   window.dispatchEvent(event);
+  window.dispatchEvent(new CustomEvent('snbt_close_ai_instinct'));
 }
+
+export const closeAiInstinct = closeAiCognitive;
