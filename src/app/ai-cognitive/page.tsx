@@ -243,6 +243,9 @@ Pilih salah satu soal studi kasus di panel kiri atau ajukan pertanyaan spesifik 
       if (apiKey) {
         headers['x-gemini-api-key'] = apiKey;
       }
+      console.info(
+        `[AI Cognitive] POST /api/ai-cognitive | key attached from localStorage: ${apiKey ? `yes (length ${apiKey.length}, prefix ${apiKey.slice(0, 6)}...)` : 'no'} | mode: ${activeMode}`
+      );
 
       const res = await fetch('/api/ai-cognitive', {
         method: 'POST',
@@ -266,16 +269,24 @@ Pilih salah satu soal studi kasus di panel kiri atau ajukan pertanyaan spesifik 
 
       setMessages((prev) => [...prev, assistantMsg]);
 
-      if (data.errorStatus || data.fallbackUsed) {
-        console.warn(
-          `[AI Cognitive] Fallback template served. Key present: ${Boolean(apiKey)}. ${data.errorStatus || 'Reason: model unavailable.'}`
-        );
+      if (data.fallbackUsed) {
+        console.error(`[AI Cognitive] TEMPLATE RESPONSE (not live Gemini). Reason: ${data.errorStatus || 'unknown'}`);
+        const errorNotice: AiChatMessage = {
+          id: `err-status-${Date.now()}`,
+          role: 'assistant',
+          content: `⚠️ **Jawaban di atas adalah template offline, bukan dari Gemini.**\n\n**Penyebab:** ${data.errorStatus || 'Tidak diketahui'}`,
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          mode: activeMode,
+        };
+        setMessages((prev) => [...prev, errorNotice]);
       }
-    } catch {
+    } catch (err) {
+      const errDetail = err instanceof Error ? err.message : String(err);
+      console.error(`[AI Cognitive] Request to /api/ai-cognitive failed: ${errDetail}`);
       const fallbackMsg: AiChatMessage = {
         id: `fb-${Date.now()}`,
         role: 'assistant',
-        content: `**Catatan Analisis:**\n\nUntuk menyelesaikan soal tipe ini, mulailah dengan mengidentifikasi premis utama. Tuliskan formula yang relevan atau bedah bagian kalimat inti dari wacana secara berurutan.`,
+        content: `**Catatan Analisis:**\n\nUntuk menyelesaikan soal tipe ini, mulailah dengan mengidentifikasi premis utama. Tuliskan formula yang relevan atau bedah bagian kalimat inti dari wacana secara berurutan.\n\n⚠️ *Permintaan ke server gagal: ${errDetail}*`,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         mode: activeMode,
       };

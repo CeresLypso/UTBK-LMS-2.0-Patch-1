@@ -227,6 +227,10 @@ export const AiCognitiveDrawer: React.FC<AiCognitiveDrawerProps> = ({
       if (apiKey) {
         headers['x-gemini-api-key'] = apiKey;
       }
+      // Verifiability: confirms whether the UI-entered key is actually attached
+      console.info(
+        `[AI Cognitive] POST /api/ai-cognitive | key attached from localStorage: ${apiKey ? `yes (length ${apiKey.length}, prefix ${apiKey.slice(0, 6)}...)` : 'no'} | mode: ${currentMode}`
+      );
 
       const response = await fetch('/api/ai-cognitive', {
         method: 'POST',
@@ -252,13 +256,16 @@ export const AiCognitiveDrawer: React.FC<AiCognitiveDrawerProps> = ({
 
       setMessages((prev) => [...prev, assistantMessage]);
 
-      if (data.errorStatus) {
-        console.warn('[AI Cognitive]', data.errorStatus);
-      }
       if (data.fallbackUsed) {
-        console.warn(
-          `[AI Cognitive] Fallback template served. Key present: ${Boolean(apiKey)}. ${data.errorStatus || 'Reason: model unavailable.'}`
-        );
+        console.error(`[AI Cognitive] TEMPLATE RESPONSE (not live Gemini). Reason: ${data.errorStatus || 'unknown'}`);
+        const errorNotice: AiChatMessage = {
+          id: `err-status-${Date.now()}`,
+          role: 'assistant',
+          content: `⚠️ **Jawaban di atas adalah template offline, bukan dari Gemini.**\n\n**Penyebab:** ${data.errorStatus || 'Tidak diketahui'}`,
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          mode: currentMode,
+        };
+        setMessages((prev) => [...prev, errorNotice]);
       }
     } catch {
       const errorMessage: AiChatMessage = {

@@ -177,6 +177,7 @@ export async function POST(req: NextRequest) {
     const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
     let generatedText = '';
     let successModel = '';
+    let lastErrorDetail = '';
 
     for (const model of modelsToTry) {
       try {
@@ -204,7 +205,8 @@ export async function POST(req: NextRequest) {
 
         if (geminiRes.ok) {
           const geminiJson = await geminiRes.json();
-          const parts = geminiJson.candidates?.[0]?.content?.parts || [];
+          const candidate = geminiJson.candidates?.[0];
+          const parts = candidate?.content?.parts || [];
           generatedText = parts
             .map((p: { text?: string }) => p.text || '')
             .join('')
@@ -213,25 +215,31 @@ export async function POST(req: NextRequest) {
             successModel = model;
             break;
           }
+          // HTTP 200 but no usable text: usually a safety block or MAX_TOKENS finish
+          const blockInfo =
+            geminiJson.promptFeedback?.blockReason || candidate?.finishReason || 'UNKNOWN';
+          lastErrorDetail = `HTTP 200 from ${model} but empty text (finishReason/blockReason: ${blockInfo}). Raw: ${JSON.stringify(geminiJson).slice(0, 200)}`;
+          console.error(`[AI Cognitive] ${lastErrorDetail}`);
         } else {
           const errBody = await geminiRes.text().catch(() => '');
-          console.error(
-            `[AI Cognitive] Gemini ${model} FAILED ${geminiRes.status}. Key source: ${keySource}. Body: ${errBody.slice(0, 300)}`
-          );
+          const snippet = errBody.replace(/\s+/g, ' ').trim().slice(0, 200);
+          lastErrorDetail = `HTTP ${geminiRes.status} from ${model}: ${snippet || '(empty response body)'}`;
+          console.error(`[AI Cognitive] Gemini FAILED. Key source: ${keySource}. ${lastErrorDetail}`);
         }
       } catch (err) {
-        console.error(`[AI Cognitive] Network error calling ${model}:`, err);
+        lastErrorDetail = `Network error calling ${model}: ${err instanceof Error ? err.message : String(err)}`;
+        console.error(`[AI Cognitive] ${lastErrorDetail}. Key source: ${keySource}. (If this is a fetch failure, the server/preview environment may be blocking outbound requests to generativelanguage.googleapis.com.)`);
       }
     }
 
     if (!generatedText) {
+      const errorStatus = `GEMINI_FAILED (key source: ${keySource}). Last error: ${lastErrorDetail || 'all model attempts returned empty responses'}.`;
       console.error(
-        `[AI Cognitive] ALL Gemini models failed (key source: ${keySource}). Serving LOCAL FALLBACK template for message:`,
-        JSON.stringify(message).slice(0, 120)
+        `[AI Cognitive] Serving LOCAL FALLBACK template. ${errorStatus} Message: ${JSON.stringify(message).slice(0, 120)}`
       );
       const fallbackData = generateFallbackAiResponse(body);
       return NextResponse.json(
-        { ...fallbackData, errorStatus: 'GEMINI_FAILED: all model attempts failed or returned empty; showing offline template response.' },
+        { ...fallbackData, errorStatus },
         { status: 200 }
       );
     }
@@ -277,19 +285,24 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(responsePayload, { status: 200 });
   } catch (error) {
-    console.error('Error in /api/ai-cognitive route:', error);
+    const errorDetail = error instanceof Error ? error.message : String(error);
+    console.error('[AI Cognitive] UNHANDLED error in route, serving fallback:', error);
     try {
       const fallbackData = generateFallbackAiResponse({
         message: 'Bantuan soal SNBT',
         mode: 'clue',
       });
-      return NextResponse.json(fallbackData, { status: 200 });
+      return NextResponse.json(
+        { ...fallbackData, errorStatus: `ROUTE_ERROR: ${errorDetail}` },
+        { status: 200 }
+      );
     } catch {
       return NextResponse.json(
         {
           reply: 'Maaf, terjadi gangguan sementara pada koneksi AI Cognitive. Silakan coba kembali sesaat lagi.',
           mode: 'chat',
           fallbackUsed: true,
+          errorStatus: `ROUTE_ERROR: ${errorDetail}`,
         },
         { status: 200 }
       );
