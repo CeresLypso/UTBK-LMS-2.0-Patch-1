@@ -55,9 +55,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [tryoutHistory, setTryoutHistory] = useState<TryoutResultRecord[]>([]);
 
-  const loadData = async (userId?: string) => {
+ const loadData = async (userId?: string) => {
+    if (!userId) {
+      setProfile(null);
+      setTryoutHistory([]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      const prof = await fetchUserProfile(userId || "");
+      const prof = await fetchUserProfile(userId);
       setProfile(prof);
       const history = await fetchUserTryoutResults(userId);
       setTryoutHistory(history);
@@ -69,42 +76,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
+    let isMounted = true;
+
+    const clearGuestState = () => {
+      if (!isMounted) return;
+      setUser(null);
+      setProfile(null);
+      setTryoutHistory([]);
+      setIsLoading(false);
+    };
+
     if (isSupabaseConfigured) {
       supabase.auth.getSession().then(({ data: { session } }) => {
+        if (!isMounted) return;
         if (session?.user) {
           setUser(session.user);
           loadData(session.user.id);
         } else {
-          // If no active session, load mock/demo user
-          const mock = setUser(null);
-          setProfile(mock);
-          setUser(mock ? { id: mock.id, email: mock.email } : null);
-          loadData(mock?.id);
+          clearGuestState();
         }
       });
 
-      const { data: { subscription } } = supabase.auth.onAuthStateChange(
-        (_event, session) => {
-          if (session?.user) {
-            setUser(session.user);
-            loadData(session.user.id);
-          } else {
-            setUser(null);
-            setProfile(null);
-            setIsLoading(false);
-          }
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!isMounted) return;
+        if (session?.user) {
+          setUser(session.user);
+          loadData(session.user.id);
+        } else {
+          clearGuestState();
         }
-      );
+      });
 
       return () => {
+        isMounted = false;
         subscription.unsubscribe();
       };
     } else {
-      // Offline / school test mode without credentials
-      const mock = setUser(null);
-      setProfile(mock);
-      setUser(mock ? { id: mock.id, email: mock.email } : null);
-      loadData(mock?.id);
+      clearGuestState();
+      return () => {
+        isMounted = false;
+      };
     }
   }, []);
 
