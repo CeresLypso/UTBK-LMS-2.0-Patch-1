@@ -37,163 +37,74 @@ export interface TryoutResultRecord {
   completed_at?: string;
 }
 
-// Inisialisasi Supabase Client
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!)
   : createClient("https://placeholder-project.supabase.co", "placeholder-key", {
       auth: { persistSession: false },
     });
 
-// -------------------------------------------------------------
-// LOCAL FALLBACK STORE (Untuk Pengujian Tanpa Koneksi / Mode Offline)
-// -------------------------------------------------------------
-const MOCK_USER_KEY = "snbt_auth_user";
-const MOCK_RESULTS_KEY = "snbt_tryout_results";
-
-export const getMockUser = (): UserProfile | null => {
-  if (typeof window === "undefined") return null;
-  const stored = localStorage.getItem(MOCK_USER_KEY);
-  if (stored) {
-    try {
-      return JSON.parse(stored);
-    } catch {
-      return null;
-    }
-  }
-  // No hardcoded demo user: a new visitor has no profile until they sign in.
-  return null;
-};
-
-export const setMockUser = (user: UserProfile | null) => {
-  if (typeof window === "undefined") return;
-  if (user) {
-    localStorage.setItem(MOCK_USER_KEY, JSON.stringify(user));
-  } else {
-    localStorage.removeItem(MOCK_USER_KEY);
+// Helper kompatibilitas agar import lama di AuthContext tidak error
+export const getMockUser = (): UserProfile | null => null;
+export const setMockUser = (_user: UserProfile | null) => {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("snbt_auth_user");
+    localStorage.removeItem("snbt_tryout_results");
   }
 };
-
-export const getMockTryoutResults = (): TryoutResultRecord[] => {
-  if (typeof window === "undefined") return [];
-  const stored = localStorage.getItem(MOCK_RESULTS_KEY);
-  if (stored) {
-    try {
-      const parsed = JSON.parse(stored);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-  // No seeded dummy history: new users start with an empty record list.
-  return [];
-};
-
-export const saveMockTryoutResult = (result: TryoutResultRecord) => {
-  if (typeof window === "undefined") return;
-  const list = getMockTryoutResults();
-  const newRecord: TryoutResultRecord = {
-    ...result,
-    id: result.id || `to_res_${Date.now()}`,
-    completed_at: result.completed_at || new Date().toISOString(),
-  };
-  list.unshift(newRecord);
-  localStorage.setItem(MOCK_RESULTS_KEY, JSON.stringify(list));
-};
+export const getMockTryoutResults = (): TryoutResultRecord[] => [];
+export const saveMockTryoutResult = (_result: TryoutResultRecord) => {};
 
 // -------------------------------------------------------------
-// HELPER DATABASE FUNCTIONS (Real Supabase dengan Smart Fallback)
+// REAL SUPABASE DATABASE FUNCTIONS (Tanpa Local Mock Fallback)
 // -------------------------------------------------------------
 
 export async function fetchUserProfile(userId: string): Promise<UserProfile | null> {
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .single();
-      if (!error && data) return data as UserProfile;
-    } catch (e) {
-      console.warn("Supabase fetch profile fallback:", e);
+  if (!isSupabaseConfigured || !userId) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Supabase fetchUserProfile error:", error.message);
+      return null;
     }
+
+    return (data as UserProfile) || null;
+  } catch (e) {
+    console.error("Supabase fetchUserProfile exception:", e);
+    return null;
   }
-  return getMockUser();
 }
 
-export async function saveUserProfile(profile: Partial<UserProfile> & { id: string }): Promise<boolean> {
-  if (isSupabaseConfigured) {
-    try {
-      const { error } = await supabase
-        .from("profiles")
-        .upsert(profile);
-      if (!error) return true;
-    } catch (e) {
-      console.warn("Supabase save profile fallback:", e);
+export async function saveUserProfile(
+  profile: Partial<UserProfile> & { id: string }
+): Promise<boolean> {
+  if (!isSupabaseConfigured || !profile.id) return false;
+
+  try {
+    const { error } = await supabase.from("profiles").upsert(profile);
+    if (error) {
+      console.error("Supabase saveUserProfile error:", error.message);
+      return false;
     }
-  }
-  const current = getMockUser();
-  if (current && current.id === profile.id) {
-    setMockUser({ ...current, ...profile });
     return true;
+  } catch (e) {
+    console.error("Supabase saveUserProfile exception:", e);
+    return false;
   }
-  return false;
 }
 
 export async function recordTryoutResult(result: TryoutResultRecord): Promise<boolean> {
-  if (isSupabaseConfigured && result.user_id) {
-    try {
-      const { error } = await supabase
-        .from("tryout_results")
-        .insert({
-          user_id: result.user_id,
-          tryout_id: result.tryout_id,
-          tryout_title: result.tryout_title,
-          total_score: result.total_score,
-          irt_score: result.irt_score,
-          correct_count: result.correct_count,
-          wrong_count: result.wrong_count,
-          unanswered_count: result.unanswered_count,
-          duration_seconds: result.duration_seconds,
-          subtest_scores: result.subtest_scores,
-        });
-      if (!error) return true;
-    } catch (e) {
-      console.warn("Supabase record tryout error:", e);
-    }
-  }
-  // Simpan ke local mock
-  saveMockTryoutResult(result);
-  return true;
-}
-
-export async function fetchUserTryoutResults(userId?: string): Promise<TryoutResultRecord[]> {
-  let records: TryoutResultRecord[] = [];
-
-  if (isSupabaseConfigured && userId) {
-    try {
-      const { data, error } = await supabase
-        .from("tryout_results")
-        .select("*")
-        .eq("user_id", userId)
-        .order("completed_at", { ascending: false });
-      if (!error && data) records = data as TryoutResultRecord[];
-    } catch (e) {
-      console.warn("Supabase fetch tryouts fallback:", e);
-    }
+  if (!isSupabaseConfigured || !result.user_id) {
+    console.error("recordTryoutResult gagal: Supabase belum aktif atau user_id kosong.");
+    return false;
   }
 
-  if (records.length === 0) {
-    records = getMockTryoutResults();
-  }
-
-  // Ensure every record carries a usable id so detail links never point to /tryout/undefined/result
-  return records
-    .filter((r) => r && (r.tryout_id || r.id))
-    .map((r) => ({
-      ...r,
-      id: r.id || `to_res_${r.tryout_id}_${r.completed_at || Date.now()}`,
-      tryout_id: r.tryout_id || r.id!,
-    }));
-}
-
-export default supabase;
+  try {
+    const { error } = await supabase.from("tryout_results").insert({
+      user_id: result.user_id,
+      tryout_id: result.tr
