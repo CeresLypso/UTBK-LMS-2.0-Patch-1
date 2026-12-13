@@ -705,14 +705,16 @@ function BankSoalContent() {
 
 export default function BankSoalPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center p-8 text-center text-slate-500 text-sm">
-          Memuat Bank Soal UTBK...
-        </div>
-      }
-    >
-      <BankSoalContent />
-    </Suspense>
+   <AuthGuard>
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center p-8 text-center text-slate-500 text-sm">
+            Memuat Bank Soal UTBK...
+          </div>
+        }
+      >
+        <BankSoalContent />
+      </Suspense>
+    </AuthGuard>
   );
 }
