@@ -107,4 +107,58 @@ export async function recordTryoutResult(result: TryoutResultRecord): Promise<bo
   try {
     const { error } = await supabase.from("tryout_results").insert({
       user_id: result.user_id,
-      tryout_id: result.tr
+      tryout_id: result.tryout_id,
+      tryout_title: result.tryout_title,
+      total_score: result.total_score,
+      irt_score: result.irt_score,
+      correct_count: result.correct_count,
+      wrong_count: result.wrong_count,
+      unanswered_count: result.unanswered_count,
+      duration_seconds: result.duration_seconds,
+      subtest_scores: result.subtest_scores,
+      completed_at: result.completed_at || new Date().toISOString(),
+    });
+
+    if (error) {
+      console.error("Supabase recordTryoutResult error:", error.message);
+      return false;
+    }
+
+    return true;
+  } catch (e) {
+    console.error("Supabase recordTryoutResult exception:", e);
+    return false;
+  }
+}
+
+export async function fetchUserTryoutResults(userId?: string): Promise<TryoutResultRecord[]> {
+  if (!isSupabaseConfigured || !userId) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from("tryout_results")
+      .select("*")
+      .eq("user_id", userId)
+      .order("completed_at", { ascending: false });
+
+    if (error) {
+      console.error("Supabase fetchUserTryoutResults error:", error.message);
+      return [];
+    }
+
+    const records = (data as TryoutResultRecord[]) || [];
+
+    return records
+      .filter((r) => r && (r.tryout_id || r.id))
+      .map((r) => ({
+        ...r,
+        id: r.id || `to_res_${r.tryout_id}_${r.completed_at || Date.now()}`,
+        tryout_id: r.tryout_id || r.id!,
+      }));
+  } catch (e) {
+    console.error("Supabase fetchUserTryoutResults exception:", e);
+    return [];
+  }
+}
+
+export default supabase;
