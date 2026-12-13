@@ -6,7 +6,6 @@ import {
   isSupabaseConfigured,
   UserProfile,
   TryoutResultRecord,
-  getMockUser,
   setMockUser,
   fetchUserProfile,
   saveUserProfile,
@@ -55,7 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [tryoutHistory, setTryoutHistory] = useState<TryoutResultRecord[]>([]);
 
- const loadData = async (userId?: string) => {
+  const loadData = async (userId?: string) => {
     if (!userId) {
       setProfile(null);
       setTryoutHistory([]);
@@ -123,35 +122,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = async (email: string, password?: string) => {
     setIsLoading(true);
-    if (isSupabaseConfigured && password) {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) {
-        setIsLoading(false);
-        return { error: error.message };
-      }
-      setUser(data.user);
-      await loadData(data.user.id);
-      return { error: null };
+    if (!isSupabaseConfigured) {
+      setIsLoading(false);
+      return { error: "Konfigurasi database Supabase belum aktif." };
+    }
+    if (!password) {
+      setIsLoading(false);
+      return { error: "Password wajib diisi." };
     }
 
-    // Local / Demo mode sign in
-    const mockProfile: UserProfile = {
-      id: `usr_${Date.now()}`,
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
-      full_name: email.split("@")[0] || "Siswa Pejuang PTN",
-      target_univ: "Universitas Indonesia",
-      target_major: "Pendidikan Dokter",
-      target_score: 720,
-      streak_days: 1,
-      created_at: new Date().toISOString(),
-    };
-    setMockUser(mockProfile);
-    setProfile(mockProfile);
-    setUser({ id: mockProfile.id, email: mockProfile.email });
-    await loadData(mockProfile.id);
+      password,
+    });
+    if (error) {
+      setIsLoading(false);
+      return { error: error.message };
+    }
+
+    setUser(data.user);
+    await loadData(data.user.id);
     return { error: null };
   };
 
@@ -164,57 +154,53 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     targetScore = 720
   ) => {
     setIsLoading(true);
-    if (isSupabaseConfigured && password) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            target_univ: targetUniv,
-            target_major: targetMajor,
-            target_score: targetScore,
-          },
-        },
-      });
-      if (error) {
-        setIsLoading(false);
-        return { error: error.message };
-      }
-      if (data.user) {
-        setUser(data.user);
-        const newProf: UserProfile = {
-          id: data.user.id,
-          email,
-          full_name: fullName || email.split("@")[0],
+    if (!isSupabaseConfigured) {
+      setIsLoading(false);
+      return { error: "Konfigurasi database Supabase belum aktif." };
+    }
+    if (!password) {
+      setIsLoading(false);
+      return { error: "Password wajib diisi." };
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
           target_univ: targetUniv,
           target_major: targetMajor,
           target_score: targetScore,
-          streak_days: 1,
-          created_at: new Date().toISOString(),
-        };
-        await saveUserProfile(newProf);
-        setProfile(newProf);
-      }
+        },
+      },
+    });
+    if (error) {
       setIsLoading(false);
-      return { error: null };
+      return { error: error.message };
     }
 
-    // Demo Mode Sign Up
-    const mockProfile: UserProfile = {
-      id: `usr_${Date.now()}`,
-      email,
-      full_name: fullName || email.split("@")[0] || "Siswa Baru",
-      target_univ: targetUniv,
-      target_major: targetMajor,
-      target_score: targetScore,
-      streak_days: 1,
-      created_at: new Date().toISOString(),
-    };
-    setMockUser(mockProfile);
-    setProfile(mockProfile);
-    setUser({ id: mockProfile.id, email: mockProfile.email });
-    await loadData(mockProfile.id);
+    if (data.user) {
+      setUser(data.user);
+      const newProf: UserProfile = {
+        id: data.user.id,
+        email,
+        full_name: fullName || email.split("@")[0],
+        target_univ: targetUniv,
+        target_major: targetMajor,
+        target_score: targetScore,
+        streak_days: 1,
+        created_at: new Date().toISOString(),
+      };
+      const saved = await saveUserProfile(newProf);
+      if (!saved) {
+        console.warn("Profil awal belum tersimpan ke tabel database.");
+      }
+      setProfile(newProf);
+      setTryoutHistory([]);
+    }
+
+    setIsLoading(false);
     return { error: null };
   };
 
@@ -225,7 +211,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setMockUser(null);
     setUser(null);
     setProfile(null);
-    setTryoutHistory([])
+    setTryoutHistory([]);
   };
 
   const updateProfile = async (data: Partial<UserProfile>) => {
