@@ -728,6 +728,3 @@ export default function ExamRoomPage() {
     </AuthGuard>
   );
 }
-```[cite: 19]
-
-Langsung *replace* penuh isi `src/app/tryout/[toId]/room/page.tsx` dengan blok di atas, lalu *save* dan cek apakah *Build Error*-nya sudah hilang[cite: 17, 19].
