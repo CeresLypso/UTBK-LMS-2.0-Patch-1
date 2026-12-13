@@ -570,4 +570,403 @@ export default function ExamResultPage() {
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                   Peta Radar Keseimbangan Subtes
                 </h3>
-                <p className
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Membandingkan capaian IRT Anda vs Rata-rata Nasional
+                </p>
+              </div>
+
+              <div className="relative w-72 h-72 my-2">
+                <svg viewBox="0 0 300 300" className="w-full h-full overflow-visible">
+                  {[0.25, 0.5, 0.75, 1.0].map((level, i) => (
+                    <circle
+                      key={i}
+                      cx={center.x}
+                      cy={center.y}
+                      r={radarRadius * level}
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-slate-200 dark:text-slate-800"
+                      strokeDasharray="3 3"
+                    />
+                  ))}
+
+                  {subtestRadarData.map((_, idx) => {
+                    const end = getCoordinates(1000, 1000, idx);
+                    return (
+                      <line
+                        key={idx}
+                        x1={center.x}
+                        y1={center.y}
+                        x2={end.x}
+                        y2={end.y}
+                        stroke="currentColor"
+                        className="text-slate-300 dark:text-slate-700"
+                        strokeWidth="1"
+                      />
+                    );
+                  })}
+
+                  <polygon
+                    points={natPolygonPoints}
+                    fill="rgba(148, 163, 184, 0.15)"
+                    stroke="#94a3b8"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 2"
+                  />
+
+                  <polygon
+                    points={userPolygonPoints}
+                    fill="rgba(99, 102, 241, 0.25)"
+                    stroke="#6366f1"
+                    strokeWidth="2.5"
+                  />
+
+                  {subtestRadarData.map((s, idx) => {
+                    const pt = getCoordinates(s.irtScore, 1000, idx);
+                    const labelPt = getCoordinates(1190, 1000, idx);
+                    const subShortName = s.subtestId.toUpperCase();
+
+                    return (
+                      <g key={s.subtestId}>
+                        <circle
+                          cx={pt.x}
+                          cy={pt.y}
+                          r="4"
+                          fill="#6366f1"
+                          stroke="#ffffff"
+                          strokeWidth="2"
+                        />
+                        <text
+                          x={labelPt.x}
+                          y={labelPt.y}
+                          fontSize="10"
+                          fontWeight="bold"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          className="fill-slate-600 dark:fill-slate-400"
+                        >
+                          {subShortName}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+
+              <div className="flex items-center justify-center gap-6 text-xs pt-4 border-t border-slate-100 dark:border-slate-800 w-full">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" />
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Skor IRT Anda</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-slate-400 inline-block" />
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">Rata-Rata Nasional</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 open-card p-6 sm:p-8 flex flex-col justify-between">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1">
+                  <TrendingUp className="w-4 h-4" />
+                  <span>Daftar Rincian Nilai</span>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
+                  Analisis Capaian Setiap Subtes
+                </h3>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
+                        <th className="pb-3">Subtes</th>
+                        <th className="pb-3 text-center">Soal</th>
+                        <th className="pb-3 text-center">Akurasi</th>
+                        <th className="pb-3 text-right">Skor IRT</th>
+                        <th className="pb-3 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {subtestRadarData.map((s) => (
+                        <tr key={s.subtestId} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
+                          <td className="py-3 font-semibold text-slate-800 dark:text-slate-200">
+                            {s.subtestName}
+                          </td>
+                          <td className="py-3 text-center text-slate-500 dark:text-slate-400">
+                            {s.correctAnswers}/{s.totalQuestions}
+                          </td>
+                          <td className="py-3 text-center">
+                            <span className="font-bold text-slate-900 dark:text-white">
+                              {s.accuracy}%
+                            </span>
+                          </td>
+                          <td className="py-3 text-right">
+                            <span className="font-mono font-black text-sm text-indigo-600 dark:text-indigo-400">
+                              {s.irtScore}
+                            </span>
+                          </td>
+                          <td className="py-3 text-right">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                s.strengthCategory === "Sangat Unggul"
+                                  ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                                  : s.strengthCategory === "Kuat"
+                                  ? "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"
+                                  : s.strengthCategory === "Rata-rata"
+                                  ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                                  : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                              }`}
+                            >
+                              {s.strengthCategory}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="mt-6 p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 text-xs text-indigo-900 dark:text-indigo-200 flex items-start gap-2.5">
+                <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold">Analisis Keunggulan:</span> Subtes terkuat Anda adalah{" "}
+                  <span className="font-bold underline">
+                    {[...subtestRadarData].sort((a, b) => b.irtScore - a.irtScore)[0]?.subtestName}
+                  </span>
+                  . Pertahankan performa ini dan fokus perkuat subtes dengan akurasi terendah untuk memperbesar peluang lolos PTN.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="pembahasan" className="open-card p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1">
+                  <BookOpen className="w-4 h-4" />
+                  <span>Review & Pembahasan Mendalam</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                  Kunci Jawaban & Pembahasan Lengkap
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Pelajari solusi langkah demi langkah dengan rendering rumus KaTeX untuk setiap butir soal.
+                </p>
+              </div>
+
+              <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs border border-slate-200/60 dark:border-slate-700/60">
+                <button
+                  onClick={() => setActiveFilterStatus("all")}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                    activeFilterStatus === "all"
+                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-bold"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  Semua ({allQuestions.length})
+                </button>
+                <button
+                  onClick={() => setActiveFilterStatus("correct")}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                    activeFilterStatus === "correct"
+                      ? "bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs font-bold"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  Benar ({result.totalCorrect})
+                </button>
+                <button
+                  onClick={() => setActiveFilterStatus("incorrect")}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                    activeFilterStatus === "incorrect"
+                      ? "bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 shadow-xs font-bold"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  Salah ({result.totalIncorrect})
+                </button>
+                <button
+                  onClick={() => setActiveFilterStatus("unanswered")}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                    activeFilterStatus === "unanswered"
+                      ? "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 shadow-xs font-bold"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  Kosong ({result.totalUnanswered})
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 overflow-x-auto py-2 border-b border-slate-100 dark:border-slate-800 scrollbar-none">
+              <button
+                onClick={() => setActiveTabSubtest("all")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                  activeTabSubtest === "all"
+                    ? "bg-indigo-600 text-white"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Semua Subtes
+              </button>
+              {examPackage.subtests.map((st) => (
+                <button
+                  key={st.meta.id}
+                  onClick={() => setActiveTabSubtest(st.meta.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                    activeTabSubtest === st.meta.id
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  {st.meta.name.split(" - ")[1] || st.meta.name}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-6 pt-4">
+              {filteredQuestions.length === 0 ? (
+                <div className="text-center py-12 text-slate-400 text-sm">
+                  Tidak ada butir soal yang sesuai dengan filter yang dipilih.
+                </div>
+              ) : (
+                filteredQuestions.map((q) => {
+                  const userAns = result.answers[q.id];
+                  const isCorrect = userAns === q.correctKey;
+                  const isUnanswered = userAns == null;
+
+                  return (
+                    <div
+                      key={q.id}
+                      className={`rounded-2xl border-2 p-5 sm:p-7 transition-all ${
+                        isCorrect
+                          ? "border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/10"
+                          : isUnanswered
+                          ? "border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40"
+                          : "border-red-200/80 dark:border-red-900/60 bg-red-50/20 dark:bg-red-950/10"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center gap-2.5">
+                          <span className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
+                            Soal #{q.number}
+                          </span>
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            {q.topic}
+                          </span>
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            {q.difficulty}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {isCorrect ? (
+                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Jawaban Benar
+                            </span>
+                          ) : isUnanswered ? (
+                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                              <HelpCircle className="w-3.5 h-3.5" />
+                              Tidak Dijawab
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+                              <XCircle className="w-3.5 h-3.5" />
+                              Jawaban Salah
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {q.stimulus && (
+                        <div className="mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm leading-relaxed border-l-4 border-l-indigo-600 text-slate-900 dark:text-white">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5 flex items-center gap-1">
+                            <BookOpen className="w-3 h-3" />
+                            <span>Konteks Wacana / Stimulus:</span>
+                          </div>
+                          <MathRenderer content={q.stimulus} className="text-slate-900 dark:text-white" />
+                        </div>
+                      )}
+
+                      <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-5 leading-relaxed">
+                        <MathRenderer content={q.questionText} className="text-slate-900 dark:text-white" />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 mb-6">
+                        {q.options.map((opt) => {
+                          const isChosen = userAns === opt.key;
+                          const isTargetKey = q.correctKey === opt.key;
+
+                          let optionStyle =
+                            "border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 text-slate-900 dark:text-white";
+                          if (isTargetKey) {
+                            optionStyle =
+                              "border-emerald-500/80 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-semibold ring-1 ring-emerald-500/50";
+                          } else if (isChosen && !isTargetKey) {
+                            optionStyle =
+                              "border-red-400/80 bg-red-50/70 dark:bg-red-950/40 text-red-950 dark:text-red-100 font-semibold";
+                          }
+
+                          return (
+                            <div
+                              key={opt.key}
+                              className={`p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-3 transition-colors ${optionStyle}`}
+                            >
+                              <span
+                                className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
+                                  isTargetKey
+                                    ? "bg-emerald-600 text-white"
+                                    : isChosen
+                                    ? "bg-red-600 text-white"
+                                    : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700"
+                                }`}
+                              >
+                                {opt.key}
+                              </span>
+                              <div className="flex-1 pt-0.5 text-slate-900 dark:text-white">
+                                <MathRenderer content={opt.text} className="text-slate-900 dark:text-white" />
+                              </div>
+                              <div className="shrink-0 flex items-center gap-1 text-[11px] font-bold">
+                                {isChosen && !isTargetKey && (
+                                  <span className="text-red-600 dark:text-red-400">Pilihan Anda</span>
+                                )}
+                                {isTargetKey && (
+                                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                    <Check className="w-3.5 h-3.5" /> Kunci Jawaban
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 pb-2 border-b border-indigo-100 dark:border-indigo-900/40">
+                          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5 uppercase tracking-wider">
+                            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                            Pembahasan Lengkap & KaTeX:
+                          </span>
+                          <AskAiButton
+                            question={{
+                              id: q.id,
+                              subtestId: q.subtestId,
+                              topic: q.topic,
+                              questionText: q.questionText,
+                              options: q.options,
+                              correctAnswer: q.correctKey,
+                              userAnswer: userAns || undefined,
+                              explanation: q.explanation,
+                              passage: q.stimulus,
+                              difficulty: q.difficulty,
+                            }}
+                            mode="trick"
+                            variant="pill"
+                            size="sm"
+                            showModeMenu={true}
+                          />
+                        </div>
+                        <div className="text-xs sm:text-sm text-slate-900 dark:text-white leading-relaxed">
+                          <MathRenderer content={q.explanation} className="text-slate-900 dark
