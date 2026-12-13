@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import AuthGuard from "@/components/AuthGuard";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
