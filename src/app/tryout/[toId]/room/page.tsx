@@ -26,6 +26,7 @@ import {
   Lock,
 } from "lucide-react";
 import MathRenderer from "@/components/MathRenderer";
+import AuthGuard from "@/components/AuthGuard";
 import {
   TRYOUT_PACKAGES,
   calculateExamResults,
