@@ -714,4 +714,118 @@ function ResultPageContent() {
                         <td className="py-3 text-right font-mono font-black text-sm text-indigo-600 dark:text-indigo-400">
                           {s.irtScore}
                         </td>
-                        <td className="py-
+                        <td className="py-3 text-right">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 text-[10px] font-extrabold">
+                            {s.strengthCategory}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Pembahasan Singkat ({visibleQuestions.length} ditampilkan)
+                </h4>
+                <select
+                  value={activeFilterStatus}
+                  onChange={(e) =>
+                    setActiveFilterStatus(e.target.value as typeof activeFilterStatus)
+                  }
+                  className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200"
+                >
+                  <option value="all">Semua</option>
+                  <option value="correct">Benar</option>
+                  <option value="incorrect">Salah</option>
+                  <option value="unanswered">Kosong</option>
+                </select>
+              </div>
+
+              <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                {visibleQuestions.map((q) => {
+                  const ans = result.answers[q.id];
+                  const isCorrect = ans === q.correctKey;
+                  return (
+                    <div
+                      key={q.id}
+                      className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-800/40"
+                    >
+                      <div className="flex items-start gap-2">
+                        <span className="mt-0.5">
+                          {ans == null ? (
+                            <HelpCircle className="w-4 h-4 text-slate-400" />
+                          ) : isCorrect ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-red-500" />
+                          )}
+                        </span>
+                        <MathRenderer
+                          content={`**${q.id}** ${q.question}`}
+                          className="text-xs text-slate-700 dark:text-slate-300"
+                        />
+                      </div>
+                      <div className="mt-2 pl-6 text-[11px] space-y-1">
+                        <p className="text-slate-500 dark:text-slate-400">
+                          Jawaban Anda:{" "}
+                          <span
+                            className={
+                              ans == null
+                                ? "text-slate-400"
+                                : isCorrect
+                                ? "text-emerald-600 dark:text-emerald-400 font-bold"
+                                : "text-red-600 dark:text-red-400 font-bold"
+                            }
+                          >
+                            {ans ?? "-"}
+                          </span>
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300">
+                          Kunci: <span className="font-bold">{q.correctKey}</span>
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+                {filteredQuestions.length > visibleQuestions.length && (
+                  <button
+                    onClick={() => setReviewLimit((n) => n + 10)}
+                    className="btn btn-secondary btn-sm w-full"
+                  >
+                    Tampilkan Lebih Banyak
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="flex flex-col sm:flex-row gap-3 justify-center pb-4">
+          <Link href="/dashboard" className="btn btn-secondary">
+            <BarChart2 className="w-4 h-4 mr-2" />
+            Lihat Statistik Saya
+          </Link>
+          <Link
+            href={`/tryout/${examPackage.id}/room`}
+            className="btn btn-primary"
+          >
+            <RotateCcw className="w-4 h-4 mr-2" />
+            Kerjakan Ulang Paket Ini
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ResultPage() {
+  return (
+    <AuthGuard>
+      <ResultPageContent />
+    </AuthGuard>
+  );
+}
