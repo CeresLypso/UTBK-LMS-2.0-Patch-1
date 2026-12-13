@@ -37,44 +37,92 @@ import {
 const RESULT_STORAGE_PREFIX = "snbt_exam_result_";
 const LATEST_RESULT_STORAGE_KEY = "snbt_latest_exam_result";
 
-function readAnswersFromStorage(
+interface StoredResultFallback {
+  record: TryoutResultRecord;
+  answers: Record<string, "A" | "B" | "C" | "D" | "E" | null>;
+}
+
+function readResultFallbackFromStorage(
   resId: string | null,
   toId: string
-): Record<string, "A" | "B" | "C" | "D" | "E" | null> {
-  if (typeof window === "undefined") return {};
+): StoredResultFallback | null {
+  if (typeof window === "undefined") return null;
 
   try {
     const keys: string[] = [];
-    if (resId) keys.push(`${RESULT_STORAGE_PREFIX}${resId}`, resId);
+    if (resId) keys.push(`${RESULT_STORAGE_PREFIX}${resId}`);
     keys.push(LATEST_RESULT_STORAGE_KEY);
 
     for (const key of keys) {
       const raw = localStorage.getItem(key);
       if (!raw) continue;
       const parsed = JSON.parse(raw);
-      const list = Array.isArray(parsed)
+      const candidates = Array.isArray(parsed)
         ? parsed
         : parsed && typeof parsed === "object"
         ? [parsed]
         : [];
 
-      for (const item of list) {
+      for (const item of candidates) {
         if (!item || typeof item !== "object") continue;
-        const match =
-          (resId && (item.id === resId || item.resId === resId)) ||
-          (toId && (item.packageId === toId || item.tryout_id === toId)) ||
-          key === LATEST_RESULT_STORAGE_KEY;
 
-        if (match && item.answers && typeof item.answers === "object") {
-          return item.answers;
+        const matchesId =
+          Boolean(resId) && (item.id === resId || item.resId === resId);
+        const matchesPackage =
+          Boolean(toId) &&
+          (item.packageId === toId || item.tryout_id === toId);
+
+        if (!matchesId && !matchesPackage && key !== LATEST_RESULT_STORAGE_KEY) {
+          continue;
+        }
+
+        const answers =
+          item.answers && typeof item.answers === "object" ? item.answers : {};
+
+        if (typeof item.irt_score === "number") {
+          return {
+            record: item as TryoutResultRecord,
+            answers,
+          };
+        }
+
+        if (typeof item.overallIrtScore === "number") {
+          const subtestScoresMap: Record<string, number> = {};
+          if (Array.isArray(item.subtestScores)) {
+            item.subtestScores.forEach(
+              (s: { subtestId?: string; irtScore?: number }) => {
+                if (s?.subtestId && typeof s?.irtScore === "number") {
+                  subtestScoresMap[s.subtestId] = s.irtScore;
+                }
+              }
+            );
+          }
+
+          const mappedRecord: TryoutResultRecord = {
+            id: item.id || resId || `local-${Date.now()}`,
+            tryout_id: item.packageId || toId,
+            tryout_title: item.packageTitle || "Try Out SNBT",
+            irt_score: item.overallIrtScore,
+            correct_count: Number(item.totalCorrect ?? 0),
+            wrong_count: Number(item.totalIncorrect ?? 0),
+            unanswered_count: Number(item.totalUnanswered ?? 0),
+            duration_seconds: Number(item.totalDurationSeconds ?? 0),
+            completed_at: item.submittedAt || new Date().toISOString(),
+            subtest_scores: subtestScoresMap,
+          };
+
+          return {
+            record: mappedRecord,
+            answers,
+          };
         }
       }
     }
   } catch (err) {
-    console.warn("Could not read saved answers:", err);
+    console.warn("Could not read fallback result from localStorage:", err);
   }
 
-  return {};
+  return null;
 }
 
 function ResultPageContent() {
@@ -102,18 +150,25 @@ function ResultPageContent() {
     TRYOUT_PACKAGES.find((p) => p.id === toId) || TRYOUT_PACKAGES[0];
 
   useEffect(() => {
-    setSavedAnswers(readAnswersFromStorage(resId, toId));
+    const fallback = readResultFallbackFromStorage(resId, toId);
+    if (fallback?.answers) {
+      setSavedAnswers(fallback.answers);
+    }
+
     if (isHistoryLoading) return;
 
     const found =
       (resId ? tryoutHistory.find((r) => r.id === resId) : undefined) ||
       tryoutHistory.find((r) => r.tryout_id === toId || r.id === toId);
 
-    setRecord(found || null);
+    const activeRecord = found || fallback?.record || null;
+    setRecord(activeRecord);
 
-    if (found) {
+    if (activeRecord) {
       const matchedPtn = PTN_BENCHMARKS.find(
-        (p) => p.university.toLowerCase() === (found.tryout_title || "").toLowerCase()
+        (p) =>
+          p.university.toLowerCase() ===
+          (activeRecord.tryout_title || "").toLowerCase()
       );
       if (matchedPtn) setSelectedPtn(matchedPtn);
     }
@@ -648,271 +703,3 @@ function ResultPageContent() {
                       <th className="pb-3 text-right">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {subtestRadarData.map((s) => (
-                      <tr key={s.subtestId}>
-                        <td className="py-3 font-semibold text-slate-800 dark:text-slate-200">{s.subtestName}</td>
-                        <td className="py-3 text-center text-slate-500 dark:text-slate-400">
-                          {s.correctAnswers}/{s.totalQuestions}
-                        </td>
-                        <td className="py-3 text-center font-bold text-slate-900 dark:text-white">{s.accuracy}%</td>
-                        <td className="py-3 text-right font-mono font-black text-sm text-indigo-600 dark:text-indigo-400">
-                          {s.irtScore}
-                        </td>
-                        <td className="py-3 text-right">
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
-                            {s.strengthCategory}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="mt-6 p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 text-xs text-indigo-900 dark:text-indigo-200 flex items-start gap-2.5">
-              <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold">Analisis Keunggulan:</span> Subtes terkuat Anda adalah{" "}
-                <span className="font-bold underline">
-                  {[...subtestRadarData].sort((a, b) => b.irtScore - a.irtScore)[0]?.subtestName}
-                </span>
-                . Pertahankan performa ini dan fokus perkuat subtes dengan akurasi terendah.
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="pembahasan" className="open-card p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-1">
-                <BookOpen className="w-4 h-4" />
-                <span>Review & Pembahasan Mendalam</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                Kunci Jawaban & Pembahasan Lengkap
-              </h2>
-            </div>
-
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs">
-              {(["all", "correct", "incorrect", "unanswered"] as const).map((statusKey) => {
-                const label =
-                  statusKey === "all"
-                    ? `Semua (${allQuestions.length})`
-                    : statusKey === "correct"
-                    ? `Benar (${result.totalCorrect})`
-                    : statusKey === "incorrect"
-                    ? `Salah (${result.totalIncorrect})`
-                    : `Kosong (${result.totalUnanswered})`;
-                return (
-                  <button
-                    key={statusKey}
-                    onClick={() => {
-                      setActiveFilterStatus(statusKey);
-                      setReviewLimit(10);
-                    }}
-                    className={`px-3 py-1.5 rounded-lg font-semibold ${
-                      activeFilterStatus === statusKey
-                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold"
-                        : "text-slate-600 dark:text-slate-400"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto py-2 border-b border-slate-100 dark:border-slate-800">
-            <button
-              onClick={() => {
-                setActiveTabSubtest("all");
-                setReviewLimit(10);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${
-                activeTabSubtest === "all"
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-              }`}
-            >
-              Semua Subtes
-            </button>
-            {examPackage.subtests.map((st) => (
-              <button
-                key={st.meta.id}
-                onClick={() => {
-                  setActiveTabSubtest(st.meta.id);
-                  setReviewLimit(10);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${
-                  activeTabSubtest === st.meta.id
-                    ? "bg-indigo-600 text-white"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                }`}
-              >
-                {st.meta.name.split(" - ")[1] || st.meta.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-6 pt-4">
-            {visibleQuestions.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-sm">
-                Tidak ada butir soal yang sesuai dengan filter yang dipilih.
-              </div>
-            ) : (
-              visibleQuestions.map((q) => {
-                const userAns = result.answers[q.id];
-                const isCorrect = userAns === q.correctKey;
-                const isUnanswered = userAns == null;
-
-                return (
-                  <div
-                    key={q.id}
-                    className={`rounded-2xl border-2 p-5 sm:p-7 ${
-                      isCorrect
-                        ? "border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/10"
-                        : isUnanswered
-                        ? "border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40"
-                        : "border-red-200/80 dark:border-red-900/60 bg-red-50/20 dark:bg-red-950/10"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
-                          Soal #{q.number}
-                        </span>
-                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                          {q.topic}
-                        </span>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
-                          {q.difficulty}
-                        </span>
-                      </div>
-
-                      <div>
-                        {isCorrect ? (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Jawaban Benar
-                          </span>
-                        ) : isUnanswered ? (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                            <HelpCircle className="w-3.5 h-3.5" />
-                            Tidak Dijawab
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300">
-                            <XCircle className="w-3.5 h-3.5" />
-                            Jawaban Salah
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {q.stimulus && (
-                      <div className="mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border-l-4 border-l-indigo-600 text-xs sm:text-sm text-slate-900 dark:text-white">
-                        <MathRenderer content={q.stimulus} className="text-slate-900 dark:text-white" />
-                      </div>
-                    )}
-
-                    <div className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-5">
-                      <MathRenderer content={q.questionText} className="text-slate-900 dark:text-white" />
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-2 mb-6">
-                      {q.options.map((opt) => {
-                        const isChosen = userAns === opt.key;
-                        const isTargetKey = q.correctKey === opt.key;
-
-                        let optionStyle =
-                          "border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 text-slate-900 dark:text-white";
-                        if (isTargetKey) {
-                          optionStyle =
-                            "border-emerald-500/80 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-semibold";
-                        } else if (isChosen && !isTargetKey) {
-                          optionStyle =
-                            "border-red-400/80 bg-red-50/70 dark:bg-red-950/40 text-red-950 dark:text-red-100 font-semibold";
-                        }
-
-                        return (
-                          <div
-                            key={opt.key}
-                            className={`p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-3 ${optionStyle}`}
-                          >
-                            <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-xs shrink-0">
-                              {opt.key}
-                            </span>
-                            <div className="flex-1 pt-0.5">
-                              <MathRenderer content={opt.text} className="text-slate-900 dark:text-white" />
-                            </div>
-                            {isTargetKey && (
-                              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 shrink-0">
-                                <Check className="w-3.5 h-3.5" /> Kunci
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 pb-2 border-b border-indigo-100 dark:border-indigo-900/40">
-                        <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300 uppercase tracking-wider">
-                          Pembahasan Lengkap:
-                        </span>
-                        <AskAiButton
-                          question={{
-                            id: q.id,
-                            subtestId: q.subtestId,
-                            topic: q.topic,
-                            questionText: q.questionText,
-                            options: q.options,
-                            correctAnswer: q.correctKey,
-                            userAnswer: userAns || undefined,
-                            explanation: q.explanation,
-                            passage: q.stimulus,
-                            difficulty: q.difficulty,
-                          }}
-                          mode="trick"
-                          variant="pill"
-                          size="sm"
-                          showModeMenu={true}
-                        />
-                      </div>
-                      <div className="text-xs sm:text-sm text-slate-900 dark:text-white leading-relaxed">
-                        <MathRenderer content={q.explanation} className="text-slate-900 dark:text-white" />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-
-            {filteredQuestions.length > visibleQuestions.length && (
-              <div className="pt-2 text-center">
-                <button
-                  onClick={() => setReviewLimit((prev) => prev + 15)}
-                  className="btn btn-secondary btn-sm"
-                >
-                  Tampilkan 15 Soal Berikutnya ({filteredQuestions.length - visibleQuestions.length} tersisa)
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-    </div>
-  );
-}
-
-export default function ExamResultPage() {
-  return (
-    <AuthGuard>
-      <ResultPageContent />
-    </AuthGuard>
-  );
-}
