@@ -757,3 +757,10 @@ function ExamRoomContent() {
     </div>
   );
 }
+export default function ExamRoomPage() {
+  return (
+    <AuthGuard>
+      <ExamRoomContent />
+    </AuthGuard>
+  );
+}
