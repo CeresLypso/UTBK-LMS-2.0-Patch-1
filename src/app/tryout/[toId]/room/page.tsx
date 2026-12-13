@@ -39,7 +39,7 @@ import {
   PTNPassingGrade,
 } from "@/types/tryout";
 
-export default function ExamRoomPage() {
+function ExamRoomContent() {
   const params = useParams();
   const router = useRouter();
   const toId = (params?.toId as string) || "to-akbar-2026";
