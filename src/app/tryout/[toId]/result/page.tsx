@@ -96,6 +96,13 @@ export default function ExamResultPage() {
     </AuthGuard>
   );
 }
+const dynamicTargetEval = useMemo(() => {
+    if (!result) return null;
+    const diff = result.overallIrtScore - selectedPtn.minimumScore;
+
+    let status: "Sangat Aman" | "Peluang Tinggi" | "Kompetitif" | "Berisiko";
+    let prob: number;
+  
     if (diff >= 25) {
       status = "Sangat Aman";
       prob = Math.min(98, 85 + Math.round(diff * 0.4));
