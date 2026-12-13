@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@netlify/plugin-nextjs": "^5.16.11",
     "@supabase/supabase-js": "^2.45.4",
     "canvas-confetti": "^1.9.3",
     "clsx": "^2.1.1",
