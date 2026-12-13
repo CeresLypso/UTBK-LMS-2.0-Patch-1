@@ -31,7 +31,6 @@ import { SUBTESTS, getSubtestById } from "@/data/subtests";
 import { getMaterialBySubtestId } from "@/data/materi";
 import { MathRenderer } from "@/components/ui/MathRenderer";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/contexts/AuthContext";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Brain,
