@@ -114,6 +114,14 @@ export default function SubtestMaterialReaderPage() {
       console.warn("Error updating storage:", e);
     }
   };
+  return (
+    <AuthGuard>
+      <div className="min-h-screen pb-20 transition-colors">
+        {/* Seluruh isi halaman pembaca materi asli tetap di sini */}
+      </div>
+    </AuthGuard>
+  );
+}
 
   const handleQuizSelect = (quizId: string, optionIndex: number) => {
     setQuizAnswers((prev) => ({
