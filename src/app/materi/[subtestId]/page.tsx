@@ -867,6 +867,3 @@ export default function SubtestMaterialReaderPage() {
   return <SubtestMaterialReaderContent />;
 }
 ```[cite: 2, 4, 5]
-
-### Catatan Kecil Jika Masih Terlihat Sudah Login
-Di `image_d40c7f.jpg`, pojok kanan atas masih menampilkan `"SU Supriyanto"`[cite: 3]. Kalau saat lo buka halaman materi tanpa login akun ternyata masih muncul `"SU Supriyanto"`, berarti di dalam `AuthContext` lo masih ada *default user* atau data sesi yang tersimpan di *browser* (`localStorage`/cookie) sehingga `user` bernilai *truthy*. Nanti kalau lo kirim isi `AuthContext.tsx`, bisa kita cek bagian inisialisasi `user`-nya.
