@@ -159,7 +159,14 @@ export default function SubtestMaterialReaderPage() {
       </div>
     );
   }
-
+return (
+    <AuthGuard>
+      <div className="min-h-screen pb-20 transition-colors">
+        {/* Seluruh JSX asli pembaca materi dari atas sampai footer */}
+      </div>
+    </AuthGuard>
+  );
+}
   const Icon = ICON_MAP[subtestMeta.icon] || BookOpen;
 
   // Tabs list
