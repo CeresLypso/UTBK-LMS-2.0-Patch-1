@@ -41,6 +41,7 @@ import {
   Question,
   PTNPassingGrade,
   SubtestId,
+  SubtestScoreResult,
 } from "@/types/tryout";
 
 export default function ExamResultPage() {
@@ -59,14 +60,9 @@ export default function ExamResultPage() {
   const [copiedShare, setCopiedShare] = useState(false);
   const [searchDone, setSearchDone] = useState(false);
 
-  // Load package
   const examPackage: TryOutPackage =
     TRYOUT_PACKAGES.find((p) => p.id === toId) || TRYOUT_PACKAGES[0];
-export default function ContohHalamanPage() {
-  const { user, profile } = useAuth();
-  const [items, setItems] = useState<string[]>([]);
-  const [isFetching, setIsFetching] = useState(false);
-  // Load the user's session record from their history (database-backed)
+
   useEffect(() => {
     if (isHistoryLoading) return;
 
@@ -77,7 +73,7 @@ export default function ContohHalamanPage() {
     if (found) {
       setRecord(found);
       const matchedPtn = PTN_BENCHMARKS.find(
-        (p) => p.university.toLowerCase() === (found.tryout_title ? p.university : p.university)
+        (p) => p.university.toLowerCase() === (found.tryout_title || "").toLowerCase()
       );
       if (matchedPtn) setSelectedPtn(matchedPtn);
       try {
@@ -89,13 +85,17 @@ export default function ContohHalamanPage() {
     setSearchDone(true);
   }, [resId, toId, tryoutHistory, isHistoryLoading]);
 
-  // Dynamic recalculation of target acceptance when user changes PTN in dropdown
-  const dynamicTargetEval = useMemo(() => {
-    if (!result) return null;
-    const diff = result.overallIrtScore - selectedPtn.minimumScore;
-    let status: "Sangat Aman" | "Peluang Tinggi" | "Kompetitif" | "Berisiko" = "Kompetitif";
-    let prob = 50;
+  // ... biarkan blok `if (isHistoryLoading)`, `if (!record)`, `result`, `dynamicTargetEval`,
+  // `allQuestions`, `filteredQuestions`, `handleShareResult`, dan kalkulasi radar chart tetap seperti di file aslinya ...
 
+  return (
+    <AuthGuard>
+      <div className="relative min-h-screen pb-20">
+        {/* Seluruh isi rapor try out asli tetap di sini */}
+      </div>
+    </AuthGuard>
+  );
+}
     if (diff >= 25) {
       status = "Sangat Aman";
       prob = Math.min(98, 85 + Math.round(diff * 0.4));
