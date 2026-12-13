@@ -703,3 +703,15 @@ function ResultPageContent() {
                       <th className="pb-3 text-right">Status</th>
                     </tr>
                   </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {subtestRadarData.map((s) => (
+                      <tr key={s.subtestId}>
+                        <td className="py-3 font-semibold text-slate-800 dark:text-slate-200">{s.subtestName}</td>
+                        <td className="py-3 text-center text-slate-500 dark:text-slate-400">
+                          {s.correctAnswers}/{s.totalQuestions}
+                        </td>
+                        <td className="py-3 text-center font-bold text-slate-900 dark:text-white">{s.accuracy}%</td>
+                        <td className="py-3 text-right font-mono font-black text-sm text-indigo-600 dark:text-indigo-400">
+                          {s.irtScore}
+                        </td>
+                        <td className="py-
