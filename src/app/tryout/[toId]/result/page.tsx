@@ -62,7 +62,10 @@ export default function ExamResultPage() {
   // Load package
   const examPackage: TryOutPackage =
     TRYOUT_PACKAGES.find((p) => p.id === toId) || TRYOUT_PACKAGES[0];
-
+export default function ContohHalamanPage() {
+  const { user, profile } = useAuth();
+  const [items, setItems] = useState<string[]>([]);
+  const [isFetching, setIsFetching] = useState(false);
   // Load the user's session record from their history (database-backed)
   useEffect(() => {
     if (isHistoryLoading) return;
