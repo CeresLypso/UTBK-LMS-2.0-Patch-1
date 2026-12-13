@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
+import AuthGuard from "@/components/AuthGuard";
 import {
   FileQuestion,
   Search,
